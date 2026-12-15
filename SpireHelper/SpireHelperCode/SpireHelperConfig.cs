@@ -15,4 +15,6 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool GuardEndTurn { get; set; } = true;
     public static bool SharedSaves { get; set; } = true;
     public static bool ShowMapHint { get; set; } = true;
+    public static bool ShowDeckBreakdown { get; set; } = true;
+    public static bool ShowRecommendations { get; set; } = true;
 }

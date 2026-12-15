@@ -6,5 +6,7 @@
   "SPIREHELPER-SHOW_DRAW_PILE.title": "Список добора",
   "SPIREHELPER-GUARD_END_TURN.title": "Защита кнопки конца хода",
   "SPIREHELPER-SHARED_SAVES.title": "Общие сохранения с обычной игрой — нужен перезапуск",
-  "SPIREHELPER-SHOW_MAP_HINT.title": "Подсказка путей на карте"
+  "SPIREHELPER-SHOW_MAP_HINT.title": "Подсказка путей на карте",
+  "SPIREHELPER-SHOW_DECK_BREAKDOWN.title": "Разбивка колоды — держи C",
+  "SPIREHELPER-SHOW_RECOMMENDATIONS.title": "Рекомендации карт и реликвий"
 }

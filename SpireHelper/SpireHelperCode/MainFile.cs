@@ -21,6 +21,7 @@ public partial class MainFile : Node
         // (SharedSavesPatch fires from OneTimeInitialization, right after ModManager.Initialize).
         ModConfigRegistry.Register(ModId, new SpireHelperConfig());
         new Harmony(ModId).PatchAll(assembly);
+        Deck.DeckPanel.Install();
         Log("SpireHelper loaded");
     }
 
