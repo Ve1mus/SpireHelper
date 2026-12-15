@@ -14,6 +14,33 @@ static void SameLines(IReadOnlyList<DrawPileLine> expected, IReadOnlyList<DrawPi
 
 static void TestSmoke() => Check(true, "smoke");
 
+static void TestTags()
+{
+    var none = Array.Empty<TagCard>();
+    Check(TeammateTags.Build(none, 3).Count == 0, "tags: empty hand");
+
+    var all = new[]
+    {
+        new TagCard(CardEffect.Cards | CardEffect.Block, 1), new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0),
+        new TagCard(CardEffect.Energy, 0), new TagCard(CardEffect.Strength, 2), new TagCard(CardEffect.None, 5),
+    };
+    var tags = TeammateTags.Build(all, 3);
+    Same("Уязв.,Слаб.,Сила,Броня,Энергия,Карты", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
+    Check(tags.All(t => !t.Muted), "tags: all affordable");
+
+    // Muted only when every card giving the tag is unaffordable.
+    var mixed = new[] { new TagCard(CardEffect.Block, 2), new TagCard(CardEffect.Block, 1), new TagCard(CardEffect.Cards, 3) };
+    var m = TeammateTags.Build(mixed, 1);
+    Check(!m.Single(t => t.Text == "Броня").Muted, "tags: one affordable card keeps tag lit");
+    Check(m.Single(t => t.Text == "Карты").Muted, "tags: only unaffordable card mutes tag");
+    Check(TeammateTags.Build(mixed, 0).Single(t => t.Text == "Броня").Muted, "tags: both unaffordable mutes");
+
+    // X-cost (-1) is always affordable; cost equal to energy is affordable.
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0).Single().Muted, "tags: X cost");
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 2) }, 2).Single().Muted, "tags: cost == energy");
+    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 3) }, 2).Single().Muted, "tags: cost > energy");
+}
+
 var pileInput = new[]
 {
     new CardInfo("Удар", 1), new CardInfo("Защита", 1), new CardInfo("Удар", 1),
@@ -309,6 +336,7 @@ TestMapPaths_NoChildren();
 TestMapPaths_Format();
 TestDeck_Counts();
 TestDeck_Empty();
+TestTags();
 TestArch_ThresholdAndTie();
 TestArch_RecommendTexts();
 TestArch_PriorityNeedsMin();
