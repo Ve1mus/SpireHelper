@@ -1,4 +1,5 @@
 using System.Reflection;
+using BaseLib.Config;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
@@ -16,6 +17,9 @@ public partial class MainFile : Node
     {
         var assembly = Assembly.GetExecutingAssembly();
         Godot.Bridge.ScriptManagerBridge.LookupScriptsInAssembly(assembly);
+        // The constructor loads the saved values, so toggles are valid before any patch runs
+        // (SharedSavesPatch fires from OneTimeInitialization, right after ModManager.Initialize).
+        ModConfigRegistry.Register(ModId, new SpireHelperConfig());
         new Harmony(ModId).PatchAll(assembly);
         Log("SpireHelper loaded");
     }

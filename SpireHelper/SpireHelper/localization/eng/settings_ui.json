@@ -1,0 +1,9 @@
+{
+  "SPIREHELPER.mod_title": "SpireHelper",
+  "SPIREHELPER-SHOW_ENEMY_DAMAGE.title": "Урон над врагами",
+  "SPIREHELPER-SHOW_HP_PREVIEW.title": "Прогноз HP над персонажем",
+  "SPIREHELPER-SHOW_REMAINING_HP.title": "Показывать остаток HP вместо потери",
+  "SPIREHELPER-SHOW_DRAW_PILE.title": "Список добора",
+  "SPIREHELPER-GUARD_END_TURN.title": "Защита кнопки конца хода",
+  "SPIREHELPER-SHARED_SAVES.title": "Общие сохранения с обычной игрой — нужен перезапуск"
+}
