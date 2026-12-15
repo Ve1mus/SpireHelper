@@ -192,6 +192,96 @@ static void TestMapPaths_Format()
     Check(MapPaths.Format(default) == null, "all zero shows nothing");
 }
 
+static ArchetypeData TestData() => ArchetypeData.Parse("""
+{ "characters": { "SILENT": [
+  { "id": "poison", "name": "Яд", "cards": { "DEADLY_POISON": "core", "NOXIOUS_FUMES": "core", "BOUNCING_FLASK": "core", "CATALYST": "support", "BACKFLIP": "support" },
+    "priority": [ { "min": 3, "cards": [ "BLUR", "CATALYST" ] } ], "relics": [ "SNECKO_SKULL" ] },
+  { "id": "shiv", "name": "Заточки", "cards": { "BLADE_DANCE": "core", "ACCURACY": "core", "CLOAK_AND_DAGGER": "support", "BACKFLIP": "support" },
+    "priority": [], "relics": [ "KUNAI" ] }
+] } }
+""");
+
+static Archetypes Silent(params string[] deck) => new(TestData(), "SILENT", deck);
+
+static void TestDeck_Counts()
+{
+    var s = DeckBreakdown.Summarize(new[]
+    {
+        new DeckCard(CardKind.Attack, 1), new DeckCard(CardKind.Attack, 0), new DeckCard(CardKind.Skill, 2),
+        new DeckCard(CardKind.Skill, 5), new DeckCard(CardKind.Power, 3), new DeckCard(CardKind.Attack, DeckBreakdown.CostX),
+        new DeckCard(CardKind.Other, DeckBreakdown.Unplayable), new DeckCard(CardKind.Other, 1),
+    });
+    Same(8, s.Total, "total");
+    Same(3, s.Attacks, "attacks");
+    Same(2, s.Skills, "skills");
+    Same(1, s.Powers, "powers");
+    Same(2, s.Other, "other");
+    Check(s.CostBuckets.SequenceEqual(new[] { 1, 2, 1, 2, 1 }), "buckets: " + string.Join(",", s.CostBuckets));
+}
+
+static void TestDeck_Empty() =>
+    Check(DeckBreakdown.Summarize(Array.Empty<DeckCard>()).CostBuckets.All(b => b == 0), "empty deck buckets");
+
+static void TestArch_ThresholdAndTie()
+{
+    // core 2 + support 1 = 3: below the threshold of 4 -> no path.
+    Check(Silent("DEADLY_POISON", "CATALYST").Path == null, "score 3 is no path");
+    Same("poison", Silent("DEADLY_POISON", "NOXIOUS_FUMES").Path?.Id, "score 4 is a path");
+    // poison 2+1 = 3 ... shiv 2+2 = 4 -> shiv wins by max.
+    Same("shiv", Silent("DEADLY_POISON", "CATALYST", "BLADE_DANCE", "ACCURACY").Path?.Id, "max wins");
+    // tie 4 vs 4 -> none.
+    Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BLADE_DANCE", "ACCURACY").Path == null, "tie is no path");
+    Check(new Archetypes(TestData(), "UNKNOWN", new[] { "BASH" }).Recommend("BASH") == null, "unknown character");
+}
+
+static void TestArch_RecommendTexts()
+{
+    var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP"); // poison, 3 cards, score 5
+    Same("★ Яд · у тебя 3", path.Recommend("BOUNCING_FLASK")?.Text, "path card");
+    Same(RecColor.Gold, path.Recommend("BOUNCING_FLASK")!.Color, "path card color");
+    Same(1, path.Recommend("BOUNCING_FLASK")!.Stars, "path card stars");
+    Same("★★ Яд — приоритет", path.Recommend("BLUR")?.Text, "priority-only card (not in cards)");
+    Same("★★ Яд — приоритет", path.Recommend("CATALYST")?.Text, "priority beats plain path card");
+    Same(2, path.Recommend("BLUR")!.Stars, "priority stars");
+    Same("мимо сборки (Заточки)", path.Recommend("BLADE_DANCE")?.Text, "off-path card");
+    Same(RecColor.Muted, path.Recommend("BLADE_DANCE")!.Color, "off-path color");
+    Same(0, path.Recommend("BLADE_DANCE")!.Stars, "off-path stars");
+    Check(path.Recommend("STRIKE") == null, "card not in table");
+    // Backflip is in both archetypes; on the poison path it is a path card.
+    Same("★ Яд · у тебя 3", path.Recommend("BACKFLIP")?.Text, "shared card goes to the path");
+
+    var none = Silent("BLADE_DANCE"); // no path yet
+    Same("Заточки · у тебя 1", none.Recommend("CLOAK_AND_DAGGER")?.Text, "other archetype, no path");
+    Same(RecColor.Cream, none.Recommend("CLOAK_AND_DAGGER")!.Color, "no-path color");
+    Same("Яд · у тебя 0", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
+    Check(none.Recommend("BLUR") == null, "priority-only card without a fired rule");
+}
+
+static void TestArch_PriorityNeedsMin()
+{
+    // 2 poison cards: rule (min 3) not fired.
+    Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES").Recommend("BLUR") == null, "rule below min");
+    // 3 poison cards but no path (support only): rule fires.
+    Same("★★ Яд — приоритет", Silent("CATALYST", "BACKFLIP", "DEADLY_POISON").Recommend("BLUR")?.Text, "rule at min");
+}
+
+static void TestArch_Relic()
+{
+    var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES");
+    Same("★ усиливает Яд", path.RecommendRelic("SNECKO_SKULL")?.Text, "relic of the path");
+    Check(path.RecommendRelic("KUNAI") == null, "relic of another archetype");
+    Check(Silent("BLADE_DANCE").RecommendRelic("KUNAI") == null, "no path, no relic hint");
+}
+
+static void TestArch_RealFile()
+{
+    var dir = new DirectoryInfo(AppContext.BaseDirectory);
+    while (dir != null && !File.Exists(Path.Combine(dir.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json"))) dir = dir.Parent;
+    Check(dir != null, "archetypes.json not found");
+    var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(dir!.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json")));
+    Check(data.Characters.Count == 5 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
+}
+
 TestSmoke();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
@@ -217,6 +307,13 @@ TestMapPaths_ForkMaximisesEachTypeSeparately();
 TestMapPaths_Chain();
 TestMapPaths_NoChildren();
 TestMapPaths_Format();
+TestDeck_Counts();
+TestDeck_Empty();
+TestArch_ThresholdAndTie();
+TestArch_RecommendTexts();
+TestArch_PriorityNeedsMin();
+TestArch_Relic();
+TestArch_RealFile();
 Console.WriteLine("ALL PASSED");
 
 record MapNode(string Name, MapRoom Room, params MapNode[] Next);

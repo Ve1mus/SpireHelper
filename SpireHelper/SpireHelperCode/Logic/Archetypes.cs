@@ -1,0 +1,93 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace SpireHelper.SpireHelperCode.Logic;
+
+public class PriorityRule
+{
+    [JsonPropertyName("min")] public int Min { get; set; }
+    [JsonPropertyName("cards")] public List<string> Cards { get; set; } = new();
+}
+
+public class Archetype
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    /// <summary>Card id (ModelId.Entry) to role: "core" or "support".</summary>
+    [JsonPropertyName("cards")] public Dictionary<string, string> Cards { get; set; } = new();
+    [JsonPropertyName("priority")] public List<PriorityRule> Priority { get; set; } = new();
+    [JsonPropertyName("relics")] public List<string> Relics { get; set; } = new();
+}
+
+public class ArchetypeData
+{
+    [JsonPropertyName("characters")] public Dictionary<string, List<Archetype>> Characters { get; set; } = new();
+
+    public static ArchetypeData Parse(string json) =>
+        JsonSerializer.Deserialize<ArchetypeData>(json) ?? throw new JsonException("empty archetypes file");
+}
+
+public enum RecColor { Gold, Cream, Muted }
+
+/// <summary>Stars: 2 = priority, 1 = fits the build, 0 = no star.</summary>
+public record Recommendation(int Stars, string Text, RecColor Color);
+
+/// <summary>Build path of one deck for one character, and the hint for a card or relic against it.</summary>
+public class Archetypes
+{
+    private const int PathThreshold = 4;
+
+    private readonly IReadOnlyList<Archetype> _list;
+    private readonly int[] _count; // deck cards in each archetype's `cards` (priority-only cards do not count)
+    private readonly Archetype? _path;
+    private readonly int _pathIndex = -1;
+
+    public Archetypes(ArchetypeData data, string character, IEnumerable<string> deck)
+    {
+        _list = data.Characters.GetValueOrDefault(character) ?? new List<Archetype>();
+        var cards = deck.ToList();
+        _count = new int[_list.Count];
+        var score = new int[_list.Count];
+        for (int i = 0; i < _list.Count; i++)
+            foreach (var card in cards)
+                if (_list[i].Cards.TryGetValue(card, out var role))
+                {
+                    _count[i]++;
+                    score[i] += role == "core" ? 2 : 1;
+                }
+        int best = score.Length == 0 ? 0 : score.Max();
+        if (best >= PathThreshold && score.Count(s => s == best) == 1)
+        {
+            _pathIndex = Array.IndexOf(score, best);
+            _path = _list[_pathIndex];
+        }
+    }
+
+    public Archetype? Path => _path;
+
+    public Recommendation? Recommend(string card)
+    {
+        // Priority: a rule fired by the deck lists this card. The archetype with most deck cards wins.
+        int priority = -1;
+        for (int i = 0; i < _list.Count; i++)
+            if (_list[i].Priority.Any(r => _count[i] >= r.Min && r.Cards.Contains(card)) && (priority < 0 || _count[i] > _count[priority]))
+                priority = i;
+        if (priority >= 0) return new Recommendation(2, $"★★ {_list[priority].Name} — приоритет", RecColor.Gold);
+
+        if (_path != null && _path.Cards.ContainsKey(card))
+            return new Recommendation(1, $"★ {_path.Name} · у тебя {_count[_pathIndex]}", RecColor.Gold);
+
+        int other = -1;
+        for (int i = 0; i < _list.Count; i++)
+            if (_list[i].Cards.ContainsKey(card) && (other < 0 || _count[i] > _count[other])) other = i;
+        if (other < 0) return null;
+        return _path == null
+            ? new Recommendation(0, $"{_list[other].Name} · у тебя {_count[other]}", RecColor.Cream)
+            : new Recommendation(0, $"мимо сборки ({_list[other].Name})", RecColor.Muted);
+    }
+
+    public Recommendation? RecommendRelic(string relic) =>
+        _path != null && _path.Relics.Contains(relic)
+            ? new Recommendation(1, $"★ усиливает {_path.Name}", RecColor.Gold)
+            : null;
+}
