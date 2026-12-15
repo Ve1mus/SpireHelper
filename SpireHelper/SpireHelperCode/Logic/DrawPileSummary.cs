@@ -17,7 +17,4 @@ public static class DrawPileSummary
             .ThenBy(l => l.Cost)
             .ToList();
 
-    /// <summary>First <paramref name="max"/> lines plus how many were cut.</summary>
-    public static (IReadOnlyList<DrawPileLine> Visible, int Hidden) Truncate(IReadOnlyList<DrawPileLine> lines, int max) =>
-        lines.Count <= max ? (lines, 0) : (lines.Take(max).ToList(), lines.Count - max);
 }

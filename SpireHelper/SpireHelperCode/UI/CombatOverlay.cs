@@ -155,6 +155,15 @@ public partial class CombatOverlay : Control
 
     private NDrawPileButton? DrawPileButton => NCombatRoom.Instance?.Ui?.DrawPile;
 
+    private Control? EnergyAnchor
+    {
+        get
+        {
+            var energy = NCombatRoom.Instance?.Ui?.EnergyCounterContainer;
+            return energy != null && IsInstanceValid(energy) && energy.Visible ? energy : null;
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (_failed) return;
@@ -181,7 +190,7 @@ public partial class CombatOverlay : Control
                     _hpPreview.Refresh(CombatReader.Damage(State, Me), Me.Creature.Block, Me.Creature.CurrentHp,
                         SpireHelperConfig.ShowRemainingHp);
             }
-            if (_drawPile.Visible) _drawPile.Reposition(this, pileButton!);
+            if (_drawPile.Visible) _drawPile.Reposition(this, EnergyAnchor ?? pileButton!);
             if (showHp) _hpPreview.Reposition(this, Me.Creature);
             if (showEnemy) _enemyDamage.Reposition();
         }

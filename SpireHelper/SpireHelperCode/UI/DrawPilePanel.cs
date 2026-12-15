@@ -3,13 +3,18 @@ using SpireHelper.SpireHelperCode.Logic;
 
 namespace SpireHelper.SpireHelperCode.UI;
 
-/// <summary>Draw pile grouped by card; never in the real draw order. Sits above the draw pile button and grows upward.</summary>
+/// <summary>Draw pile grouped by card; never in the real draw order. Sits above the energy orb and grows upward.
+/// Shows every card: when the list does not fit under the top bar, the font shrinks (down to MinFont) for the rest of the combat.</summary>
 public partial class DrawPilePanel : PanelContainer
 {
-    private const int MaxLines = 12;
     private const float Width = 190;
-    private const float GapAboveButton = 8;
+    private const float Gap = 8;
     private const float LeftX = 12;
+    private const float TopLimit = 120; // below the top bar and relic row at 1080p
+    private const int MaxFont = 17;
+    private const int MinFont = 11;
+
+    private int _font = MaxFont;
 
     private readonly VBoxContainer _box = new() { MouseFilter = MouseFilterEnum.Ignore };
     private string _signature = "";
@@ -32,8 +37,8 @@ public partial class DrawPilePanel : PanelContainer
 
     public void Refresh(IReadOnlyList<CardInfo> cards)
     {
-        var (visible, hidden) = DrawPileSummary.Truncate(DrawPileSummary.Summarize(cards), MaxLines);
-        string signature = $"{cards.Count}|{hidden}|{string.Join(";", visible)}";
+        var visible = DrawPileSummary.Summarize(cards);
+        string signature = $"{cards.Count}|{_font}|{string.Join(";", visible)}";
         if (signature == _signature) return;
         _signature = signature;
 
@@ -45,7 +50,7 @@ public partial class DrawPilePanel : PanelContainer
 
         _box.AddChild(UiStyle.MakeLabel(18, UiStyle.Gold).WithText($"Добор {cards.Count}"));
         if (visible.Count == 0)
-            _box.AddChild(UiStyle.MakeLabel(17, UiStyle.Muted).WithText("Добор пуст"));
+            _box.AddChild(UiStyle.MakeLabel(_font, UiStyle.Muted).WithText("Добор пуст"));
 
         DrawPileLine? previous = null;
         foreach (var line in visible)
@@ -53,20 +58,19 @@ public partial class DrawPilePanel : PanelContainer
             // Unplayable and X-cost cards (cost < 0) form one group at the end.
             if (previous != null && Math.Max(previous.Cost, -1) != Math.Max(line.Cost, -1)) _box.AddChild(Separator());
             previous = line;
-            _box.AddChild(Row(line));
+            _box.AddChild(Row(line, _font));
         }
-        if (hidden > 0) _box.AddChild(UiStyle.MakeLabel(17, UiStyle.Muted).WithText($"…ещё {hidden}"));
         ResetSize();
     }
 
-    private static Control Row(DrawPileLine line)
+    private static Control Row(DrawPileLine line, int font)
     {
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
-        var cost = UiStyle.MakeLabel(17, UiStyle.Cost).WithText(line.Cost < 0 ? "–" : line.Cost.ToString());
+        var cost = UiStyle.MakeLabel(font, UiStyle.Cost).WithText(line.Cost < 0 ? "–" : line.Cost.ToString());
         cost.CustomMinimumSize = new Vector2(16, 0);
         cost.HorizontalAlignment = HorizontalAlignment.Center;
-        var name = UiStyle.MakeLabel(17, UiStyle.Cream).WithText(line.Count > 1 ? $"{line.Name} ×{line.Count}" : line.Name);
+        var name = UiStyle.MakeLabel(font, UiStyle.Cream).WithText(line.Count > 1 ? $"{line.Name} ×{line.Count}" : line.Name);
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         name.ClipText = true;
         row.AddChild(cost);
@@ -81,11 +85,13 @@ public partial class DrawPilePanel : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    /// <summary>Bottom edge GapAboveButton above the button's top; left edge fixed. Called every frame, the button animates.</summary>
-    public void Reposition(Control overlay, Control button)
+    /// <summary>Bottom edge Gap above the energy orb (it animates, so called every frame); shrinks the font when too tall.</summary>
+    public void Reposition(Control overlay, Control anchor)
     {
-        var top = button.GetGlobalRect().Position.Y;
-        Position = new Vector2(LeftX, top - GapAboveButton - Size.Y) - overlay.GlobalPosition;
+        float bottom = anchor.GetGlobalRect().Position.Y - Gap;
+        float available = bottom - TopLimit;
+        if (Size.Y > available && _font > MinFont) { _font--; _signature = ""; }
+        Position = new Vector2(LeftX, bottom - Size.Y) - overlay.GlobalPosition;
     }
 }
 

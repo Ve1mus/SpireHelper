@@ -156,17 +156,6 @@ static void TestEnemyDamageLabel()
     Same("\u221215+?", EnemyDamageLabel.Format(15, true), "attack and unknown");
 }
 
-static void TestDrawPile_Truncate()
-{
-    var lines = Enumerable.Range(0, 15).Select(i => new DrawPileLine($"C{i}", 1, 1)).ToList();
-    var (visible, hidden) = DrawPileSummary.Truncate(lines, 12);
-    Same(12, visible.Count, "truncated visible");
-    Same(3, hidden, "truncated hidden");
-    var (all, none) = DrawPileSummary.Truncate(lines.Take(12).ToList(), 12);
-    Same(12, all.Count, "no truncation visible");
-    Same(0, none, "no truncation hidden");
-}
-
 TestSmoke();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
@@ -188,5 +177,4 @@ TestHpPreview_Lethal();
 TestHpPreview_DoomLethal();
 TestHpPreview_Unknown();
 TestEnemyDamageLabel();
-TestDrawPile_Truncate();
 Console.WriteLine("ALL PASSED");
