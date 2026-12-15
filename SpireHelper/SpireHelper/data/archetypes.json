@@ -64,7 +64,7 @@
    },
    {
     "id": "block",
-    "name": "Блок и Body Slam",
+    "name": "Блок",
     "cards": {
      "BODY_SLAM": "core",
      "BARRICADE": "core",
@@ -602,7 +602,7 @@
    },
    {
     "id": "claw",
-    "name": "Ноль и Claw",
+    "name": "Нулевые карты",
     "cards": {
      "CLAW": "core",
      "FTL": "core",

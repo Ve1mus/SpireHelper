@@ -82,7 +82,7 @@ public class Archetypes
             if (_list[i].Cards.ContainsKey(card) && (other < 0 || _count[i] > _count[other])) other = i;
         if (other < 0) return null;
         return _path == null
-            ? new Recommendation(0, $"{_list[other].Name} · у тебя {_count[other]}", RecColor.Cream)
+            ? new Recommendation(0, _count[other] > 0 ? $"{_list[other].Name} · у тебя {_count[other]}" : _list[other].Name, RecColor.Cream)
             : new Recommendation(0, $"мимо сборки ({_list[other].Name})", RecColor.Muted);
     }
 

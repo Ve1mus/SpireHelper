@@ -175,7 +175,7 @@ public partial class CombatOverlay : Control
             bool myTurn = Me.PlayerCombatState?.Phase == PlayerTurnPhase.Play;
             bool showEnemy = SpireHelperConfig.ShowEnemyDamage && myTurn;
             bool showHp = SpireHelperConfig.ShowHpPreview && myTurn;
-            bool showPile = SpireHelperConfig.ShowDrawPile;
+            bool showPile = SpireHelperConfig.ShowDrawPile && CombatManager.Instance.IsInProgress && !CombatManager.Instance.IsEnding;
             var pileButton = DrawPileButton;
             _drawPile.Visible = showPile && pileButton != null && IsInstanceValid(pileButton);
             _hpPreview.Visible = showHp;

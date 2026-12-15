@@ -280,7 +280,7 @@ static void TestArch_RecommendTexts()
     var none = Silent("BLADE_DANCE"); // no path yet
     Same("Заточки · у тебя 1", none.Recommend("CLOAK_AND_DAGGER")?.Text, "other archetype, no path");
     Same(RecColor.Cream, none.Recommend("CLOAK_AND_DAGGER")!.Color, "no-path color");
-    Same("Яд · у тебя 0", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
+    Same("Яд", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
     Check(none.Recommend("BLUR") == null, "priority-only card without a fired rule");
 }
 
