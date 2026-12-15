@@ -1,0 +1,677 @@
+{
+ "id_rule": "ModelId.Entry = StringHelper.Slugify(class name): '_' inserted before each capital letter (camel to SCREAMING_SNAKE), uppercased, non-[A-Z0-9_] removed; e.g. BansheesCry -> BANSHEES_CRY, Ftl -> FTL. Category prefix (CARD./RELIC./CHARACTER.) is separate and not part of these ids. Character ids are Entry of Characters/<Name>.cs.",
+ "characters": {
+  "IRONCLAD": [
+   {
+    "id": "vuln",
+    "name": "Сила и Уязвимость",
+    "cards": {
+     "BASH": "core",
+     "DOMINATE": "core",
+     "BREAKTHROUGH": "core",
+     "HEADBUTT": "core",
+     "BATTLE_TRANCE": "core",
+     "INFLAME": "support",
+     "UPPERCUT": "support",
+     "THUNDERCLAP": "support",
+     "DEMON_FORM": "support",
+     "FEED": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "DEMON_FORM",
+       "FEED"
+      ]
+     }
+    ],
+    "relics": [
+     "PAPER_PHROG",
+     "VAJRA",
+     "BRIMSTONE"
+    ]
+   },
+   {
+    "id": "exhaust",
+    "name": "Сжигание",
+    "cards": {
+     "BURNING_PACT": "core",
+     "FEEL_NO_PAIN": "core",
+     "DARK_EMBRACE": "core",
+     "CORRUPTION": "core",
+     "FIEND_FIRE": "core",
+     "TRUE_GRIT": "support",
+     "SECOND_WIND": "support",
+     "OFFERING": "support",
+     "STOKE": "support",
+     "BRAND": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "FEEL_NO_PAIN",
+       "DARK_EMBRACE",
+       "BURNING_PACT"
+      ]
+     }
+    ],
+    "relics": [
+     "CHARONS_ASHES",
+     "UNCEASING_TOP"
+    ]
+   },
+   {
+    "id": "block",
+    "name": "Блок",
+    "cards": {
+     "BODY_SLAM": "core",
+     "BARRICADE": "core",
+     "FLAME_BARRIER": "core",
+     "COLOSSUS": "core",
+     "ARMAMENTS": "core",
+     "SHRUG_IT_OFF": "support",
+     "IMPERVIOUS": "support",
+     "UNMOVABLE": "support",
+     "JUGGERNAUT": "support",
+     "STONE_ARMOR": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "BARRICADE",
+       "JUGGERNAUT"
+      ]
+     }
+    ],
+    "relics": [
+     "SELF_FORMING_CLAY",
+     "ORICHALCUM"
+    ]
+   },
+   {
+    "id": "hp",
+    "name": "Кровь и HP",
+    "cards": {
+     "BLOODLETTING": "core",
+     "FEED": "core",
+     "DEMON_FORM": "core",
+     "CRIMSON_MANTLE": "core",
+     "BATTLE_TRANCE": "core",
+     "OFFERING": "support",
+     "HEMOKINESIS": "support",
+     "BRAND": "support",
+     "RUPTURE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "FEED",
+       "OFFERING"
+      ]
+     }
+    ],
+    "relics": [
+     "DEMON_TONGUE",
+     "RED_SKULL",
+     "BLOOD_VIAL",
+     "MEAT_ON_THE_BONE"
+    ]
+   },
+   {
+    "id": "heavy",
+    "name": "Тяжёлые атаки",
+    "cards": {
+     "BLUDGEON": "core",
+     "CINDER": "core",
+     "CONFLAGRATION": "core",
+     "ASHEN_STRIKE": "core",
+     "BATTLE_TRANCE": "core",
+     "WHIRLWIND": "support",
+     "RAMPAGE": "support",
+     "THRASH": "support",
+     "OFFERING": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "OFFERING",
+       "BATTLE_TRANCE"
+      ]
+     }
+    ],
+    "relics": [
+     "LANTERN",
+     "BRIMSTONE"
+    ]
+   }
+  ],
+  "SILENT": [
+   {
+    "id": "shiv",
+    "name": "Заточки",
+    "cards": {
+     "BLADE_DANCE": "core",
+     "CLOAK_AND_DAGGER": "core",
+     "ACCURACY": "core",
+     "FINISHER": "core",
+     "AFTERIMAGE": "core",
+     "INFINITE_BLADES": "support",
+     "HIDDEN_DAGGERS": "support",
+     "LEADING_STRIKE": "support",
+     "UP_MY_SLEEVE": "support",
+     "PHANTOM_BLADES": "support",
+     "KNIFE_TRAP": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ACCURACY",
+       "FINISHER",
+       "AFTERIMAGE"
+      ]
+     }
+    ],
+    "relics": [
+     "HELICAL_DART",
+     "NINJA_SCROLL",
+     "KUNAI",
+     "SHURIKEN",
+     "LETTER_OPENER"
+    ]
+   },
+   {
+    "id": "poison",
+    "name": "Яд",
+    "cards": {
+     "DEADLY_POISON": "core",
+     "BOUNCING_FLASK": "core",
+     "ACCELERANT": "core",
+     "ENVENOM": "core",
+     "CORROSIVE_WAVE": "core",
+     "NOXIOUS_FUMES": "support",
+     "POISONED_STAB": "support",
+     "OUTBREAK": "support",
+     "SNAKEBITE": "support",
+     "HAZE": "support",
+     "MALAISE": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "BACKFLIP",
+       "BLUR",
+       "FOOTWORK"
+      ]
+     }
+    ],
+    "relics": [
+     "SNECKO_SKULL",
+     "TWISTED_FUNNEL"
+    ]
+   },
+   {
+    "id": "discard",
+    "name": "Сброс",
+    "cards": {
+     "ACROBATICS": "core",
+     "CALCULATED_GAMBLE": "core",
+     "DAGGER_THROW": "core",
+     "ESCAPE_PLAN": "core",
+     "EXPERTISE": "core",
+     "PREPARED": "support",
+     "REFLEX": "support",
+     "TACTICIAN": "support",
+     "SURVIVOR": "support",
+     "TOOLS_OF_THE_TRADE": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ADRENALINE",
+       "BULLET_TIME",
+       "GRAND_FINALE"
+      ]
+     }
+    ],
+    "relics": [
+     "TINGSHA",
+     "TOUGH_BANDAGES",
+     "RING_OF_THE_SNAKE"
+    ]
+   },
+   {
+    "id": "footwork",
+    "name": "Ловкость и защита",
+    "cards": {
+     "FOOTWORK": "core",
+     "BACKFLIP": "core",
+     "BLUR": "core",
+     "DODGE_AND_ROLL": "core",
+     "AFTERIMAGE": "core",
+     "DEFLECT": "support",
+     "UNTOUCHABLE": "support",
+     "ACROBATICS": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "AFTERIMAGE",
+       "FOOTWORK"
+      ]
+     }
+    ],
+    "relics": [
+     "PAPER_KRANE"
+    ]
+   },
+   {
+    "id": "rare",
+    "name": "Редкие взрывы",
+    "cards": {
+     "ADRENALINE": "core",
+     "BURST": "core",
+     "BULLET_TIME": "core",
+     "GRAND_FINALE": "core",
+     "EXPERTISE": "core",
+     "TOOLS_OF_THE_TRADE": "support",
+     "NIGHTMARE": "support",
+     "ACROBATICS": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "BURST",
+       "ADRENALINE"
+      ]
+     }
+    ],
+    "relics": [
+     "RING_OF_THE_SNAKE",
+     "BAG_OF_PREPARATION"
+    ]
+   }
+  ],
+  "NECROBINDER": [
+   {
+    "id": "soul",
+    "name": "Души",
+    "cards": {
+     "CAPTURE_SPIRIT": "core",
+     "DREDGE": "core",
+     "DRAIN_POWER": "core",
+     "DEVOUR_LIFE": "core",
+     "GLIMPSE_BEYOND": "core",
+     "FETCH": "support",
+     "FEAR": "support",
+     "FLATTEN": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "DEVOUR_LIFE",
+       "FETCH"
+      ]
+     }
+    ],
+    "relics": [
+     "FUNERARY_MASK"
+    ]
+   },
+   {
+    "id": "summon",
+    "name": "Призыв",
+    "cards": {
+     "BODYGUARD": "core",
+     "GRAVE_WARDEN": "core",
+     "FRIENDSHIP": "core",
+     "EIDOLON": "core",
+     "CALL_OF_THE_VOID": "core",
+     "DEMESNE": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "EIDOLON",
+       "DEMESNE",
+       "CALL_OF_THE_VOID"
+      ]
+     }
+    ],
+    "relics": [
+     "BOUND_PHYLACTERY",
+     "BONE_FLUTE"
+    ]
+   },
+   {
+    "id": "doom",
+    "name": "Рок",
+    "cards": {
+     "COUNTDOWN": "core",
+     "DIRGE": "core",
+     "END_OF_DAYS": "core",
+     "ERADICATE": "core",
+     "DEATHS_DOOR": "core",
+     "DEATH_MARCH": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "END_OF_DAYS",
+       "ERADICATE"
+      ]
+     }
+    ],
+    "relics": [
+     "UNDYING_SIGIL",
+     "BOOK_REPAIR_KNIFE"
+    ]
+   },
+   {
+    "id": "debuff",
+    "name": "Ослабление",
+    "cards": {
+     "DEBILITATE": "core",
+     "FEAR": "core",
+     "ENFEEBLING_TOUCH": "core",
+     "DEVOUR_LIFE": "core",
+     "CLEANSE": "core",
+     "FLATTEN": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "DEVOUR_LIFE",
+       "CLEANSE"
+      ]
+     }
+    ],
+    "relics": [
+     "BOOK_REPAIR_KNIFE"
+    ]
+   },
+   {
+    "id": "highcost",
+    "name": "Дорогой взрыв",
+    "cards": {
+     "BURY": "core",
+     "BANSHEES_CRY": "core",
+     "BORROWED_TIME": "core",
+     "FORBIDDEN_GRIMOIRE": "core",
+     "FLATTEN": "core"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "BORROWED_TIME",
+       "FORBIDDEN_GRIMOIRE"
+      ]
+     }
+    ],
+    "relics": [
+     "IVORY_TILE"
+    ]
+   }
+  ],
+  "REGENT": [
+   {
+    "id": "stars",
+    "name": "Звёзды",
+    "cards": {
+     "GLOW": "core",
+     "GATHER_LIGHT": "core",
+     "GUIDING_STAR": "core",
+     "CHILD_OF_THE_STARS": "core",
+     "GENESIS": "core"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "CHILD_OF_THE_STARS",
+       "GENESIS"
+      ]
+     }
+    ],
+    "relics": [
+     "GALACTIC_DUST",
+     "LUNAR_PASTRY"
+    ]
+   },
+   {
+    "id": "zero",
+    "name": "Нулевая цена",
+    "cards": {
+     "ALIGNMENT": "core",
+     "FALLING_STAR": "core",
+     "CLOAK_OF_STARS": "core",
+     "COLLISION_COURSE": "core",
+     "COMET": "core"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ALIGNMENT",
+       "COMET"
+      ]
+     }
+    ],
+    "relics": [
+     "ORANGE_DOUGH"
+    ]
+   },
+   {
+    "id": "command",
+    "name": "Приказы",
+    "cards": {
+     "CHARGE": "core",
+     "CONQUEROR": "core",
+     "GUARDS": "core",
+     "HEGEMONY": "core",
+     "ARSENAL": "core"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ARSENAL"
+      ]
+     }
+    ],
+    "relics": [
+     "FENCING_MANUAL",
+     "VITRUVIAN_MINION"
+    ]
+   },
+   {
+    "id": "power",
+    "name": "Силы",
+    "cards": {
+     "ARSENAL": "core",
+     "GENESIS": "core",
+     "FURNACE": "core",
+     "HAMMER_TIME": "core",
+     "BLACK_HOLE": "core"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ARSENAL",
+       "GENESIS",
+       "FURNACE",
+       "HAMMER_TIME"
+      ]
+     }
+    ],
+    "relics": []
+   },
+   {
+    "id": "cosmic",
+    "name": "Космический взрыв",
+    "cards": {
+     "BIG_BANG": "core",
+     "BOMBARDMENT": "core",
+     "HEAVENLY_DRILL": "core",
+     "DYING_STAR": "core",
+     "FOREGONE_CONCLUSION": "core"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "BIG_BANG"
+      ]
+     }
+    ],
+    "relics": [
+     "LUNAR_PASTRY"
+    ]
+   }
+  ],
+  "DEFECT": [
+   {
+    "id": "lightning",
+    "name": "Молния и Фокус",
+    "cards": {
+     "BALL_LIGHTNING": "core",
+     "BEAM_CELL": "core",
+     "DEFRAGMENT": "core",
+     "CAPACITOR": "core",
+     "COMPILE_DRIVER": "core",
+     "STORM": "support",
+     "VOLTAIC": "support",
+     "TESLA_COIL": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "DEFRAGMENT",
+       "CAPACITOR"
+      ]
+     }
+    ],
+    "relics": [
+     "CRACKED_CORE",
+     "DATA_DISK",
+     "GOLD_PLATED_CABLES",
+     "RUNIC_CAPACITOR",
+     "EMOTION_CHIP"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Лёд и Блок",
+    "cards": {
+     "COLD_SNAP": "core",
+     "COOLHEADED": "core",
+     "GLACIER": "core",
+     "BUFFER": "core",
+     "GENETIC_ALGORITHM": "core",
+     "CHARGE_BATTERY": "support",
+     "CHILL": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "BUFFER",
+       "GENETIC_ALGORITHM"
+      ]
+     }
+    ],
+    "relics": [
+     "RUNIC_CAPACITOR"
+    ]
+   },
+   {
+    "id": "claw",
+    "name": "Нулевые карты",
+    "cards": {
+     "CLAW": "core",
+     "FTL": "core",
+     "GO_FOR_THE_EYES": "core",
+     "ALL_FOR_ONE": "core",
+     "DOUBLE_ENERGY": "core",
+     "SKIM": "support",
+     "SCRAPE": "support"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "ALL_FOR_ONE",
+       "DOUBLE_ENERGY"
+      ]
+     }
+    ],
+    "relics": []
+   },
+   {
+    "id": "dark",
+    "name": "Тёмные шары",
+    "cards": {
+     "DARKNESS": "core",
+     "CHAOS": "core",
+     "ECHO_FORM": "core",
+     "DOUBLE_ENERGY": "core",
+     "COOLHEADED": "core"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "ECHO_FORM",
+       "CHAOS"
+      ]
+     }
+    ],
+    "relics": [
+     "SYMBIOTIC_VIRUS",
+     "RUNIC_CAPACITOR",
+     "EMOTION_CHIP"
+    ]
+   },
+   {
+    "id": "power",
+    "name": "Силы",
+    "cards": {
+     "CREATIVE_AI": "core",
+     "ECHO_FORM": "core",
+     "BIASED_COGNITION": "core",
+     "BUFFER": "core",
+     "DEFRAGMENT": "core"
+    },
+    "priority": [
+     {
+      "min": 3,
+      "cards": [
+       "CREATIVE_AI",
+       "ECHO_FORM",
+       "BIASED_COGNITION"
+      ]
+     }
+    ],
+    "relics": [
+     "DATA_DISK"
+    ]
+   }
+  ]
+ }
+}

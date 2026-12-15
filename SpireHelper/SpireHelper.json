@@ -1,0 +1,14 @@
+{
+  "id": "SpireHelper",
+  "name": "SpireHelper",
+  "author": "Ve1mus",
+  "description": "Подсказки в бою: стопка добора, входящий урон, защита кнопки конца хода",
+  "version": "v0.1.0",
+  "min_game_version": "0.107.0",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [
+    { "id": "BaseLib", "min_version": "3.4.10" }
+  ],
+  "affects_gameplay": false
+}

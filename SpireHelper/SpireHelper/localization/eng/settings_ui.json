@@ -1,0 +1,14 @@
+{
+  "SPIREHELPER.mod_title": "SpireHelper",
+  "SPIREHELPER-SHOW_ENEMY_DAMAGE.title": "Урон над врагами",
+  "SPIREHELPER-SHOW_HP_PREVIEW.title": "Прогноз HP над персонажем",
+  "SPIREHELPER-SHOW_REMAINING_HP.title": "Показывать остаток HP вместо потери",
+  "SPIREHELPER-SHOW_DRAW_PILE.title": "Список добора",
+  "SPIREHELPER-GUARD_END_TURN.title": "Защита кнопки конца хода",
+  "SPIREHELPER-SHARED_SAVES.title": "Общие сохранения с обычной игрой — нужен перезапуск",
+  "SPIREHELPER-SHOW_MAP_HINT.title": "Подсказка путей на карте",
+  "SPIREHELPER-SHOW_DECK_BREAKDOWN.title": "Разбивка колоды — держи C",
+  "SPIREHELPER-SHOW_RECOMMENDATIONS.title": "Рекомендации карт и реликвий",
+  "SPIREHELPER-SHOW_TEAMMATE_HAND.title": "Рука союзника по наведению",
+  "SPIREHELPER-SHOW_TEAMMATE_TAGS.title": "Важные карты союзника"
+}

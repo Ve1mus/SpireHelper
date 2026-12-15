@@ -1,0 +1,68 @@
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Merchant;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
+using MegaCrit.Sts2.Core.Nodes.Relics;
+using MegaCrit.Sts2.Core.Nodes.Rewards;
+using MegaCrit.Sts2.Core.Nodes.Screens;
+using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
+using MegaCrit.Sts2.Core.Nodes.Screens.TreasureRoomRelic;
+using MegaCrit.Sts2.Core.Rewards;
+
+namespace SpireHelper.SpireHelperCode.Rewards;
+
+/// <summary>
+/// "★ усиливает Яд" next to a relic you are offered. All offering screens (relic reward, chest, shop, boss relic choice)
+/// show the relic's hover tip through NHoverTipSet.CreateAndShow / Remove with the holder as owner, so one pair of
+/// patches covers them and the hint lives exactly as long as the tip.
+/// </summary>
+[HarmonyPatch(typeof(NHoverTipSet), nameof(NHoverTipSet.CreateAndShow), typeof(Control), typeof(IEnumerable<IHoverTip>), typeof(HoverTipAlignment))]
+public static class RelicHintShowPatch
+{
+    public static void Postfix(Control owner) => RelicHint.Show(owner);
+}
+
+[HarmonyPatch(typeof(NHoverTipSet), nameof(NHoverTipSet.Remove))]
+public static class RelicHintHidePatch
+{
+    public static void Postfix(Control owner) => RelicHint.Hide(owner);
+}
+
+public static class RelicHint
+{
+    private const string NodeName = "SpireHelperRelicHint";
+
+    public static void Show(Control owner)
+    {
+        Hide(owner);
+        var relic = OfferedRelic(owner);
+        if (relic == null) return;
+        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry), 22);
+        if (label == null) return;
+        label.Name = NodeName;
+        // Reward rows stack vertically: put the hint to the right (the tip opens to the left). Relic icons: above.
+        label.Position = owner is NRewardButton
+            ? new Vector2(owner.Size.X + 12, (owner.Size.Y - label.Size.Y) / 2)
+            : new Vector2((owner.Size.X - label.Size.X) / 2, -label.Size.Y - 8);
+        owner.AddChild(label);
+    }
+
+    public static void Hide(Control owner) => owner.GetNodeOrNull(NodeName)?.QueueFree();
+
+    private static RelicModel? OfferedRelic(Control owner) => owner switch
+    {
+        NRewardButton { Reward: RelicReward reward } => reward.Relic,
+        NMerchantRelic shopRelic => (shopRelic.Entry as MerchantRelicEntry)?.Model,
+        NTreasureRoomRelicHolder chest => chest.Relic?.Model,
+        NRelicBasicHolder holder when IsUnder<NChooseARelicSelection>(holder) => holder.Relic?.Model,
+        _ => null,
+    };
+
+    private static bool IsUnder<T>(Node node)
+    {
+        for (var p = node.GetParent(); p != null; p = p.GetParent()) if (p is T) return true;
+        return false;
+    }
+}

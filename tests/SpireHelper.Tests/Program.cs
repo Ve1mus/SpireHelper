@@ -1,0 +1,347 @@
+using SpireHelper.SpireHelperCode.Logic;
+
+static void Check(bool ok, string msg)
+{
+    if (!ok) throw new Exception("FAILED: " + msg);
+}
+
+static void Same<T>(T expected, T actual, string msg) =>
+    Check(EqualityComparer<T>.Default.Equals(expected, actual), $"{msg}: expected {expected}, got {actual}");
+
+static void SameLines(IReadOnlyList<DrawPileLine> expected, IReadOnlyList<DrawPileLine> actual, string msg) =>
+    Check(expected.SequenceEqual(actual),
+        $"{msg}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}]");
+
+static void TestSmoke() => Check(true, "smoke");
+
+static void TestTags()
+{
+    var none = Array.Empty<TagCard>();
+    Check(TeammateTags.Build(none, 3).Count == 0, "tags: empty hand");
+
+    var all = new[]
+    {
+        new TagCard(CardEffect.Cards | CardEffect.Block, 1), new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0),
+        new TagCard(CardEffect.Energy, 0), new TagCard(CardEffect.Strength, 2), new TagCard(CardEffect.None, 5),
+    };
+    var tags = TeammateTags.Build(all, 3);
+    Same("Уязв.,Слаб.,Сила,Броня,Энергия,Карты", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
+    Check(tags.All(t => !t.Muted), "tags: all affordable");
+
+    // Muted only when every card giving the tag is unaffordable.
+    var mixed = new[] { new TagCard(CardEffect.Block, 2), new TagCard(CardEffect.Block, 1), new TagCard(CardEffect.Cards, 3) };
+    var m = TeammateTags.Build(mixed, 1);
+    Check(!m.Single(t => t.Text == "Броня").Muted, "tags: one affordable card keeps tag lit");
+    Check(m.Single(t => t.Text == "Карты").Muted, "tags: only unaffordable card mutes tag");
+    Check(TeammateTags.Build(mixed, 0).Single(t => t.Text == "Броня").Muted, "tags: both unaffordable mutes");
+
+    // X-cost (-1) is always affordable; cost equal to energy is affordable.
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0).Single().Muted, "tags: X cost");
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 2) }, 2).Single().Muted, "tags: cost == energy");
+    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 3) }, 2).Single().Muted, "tags: cost > energy");
+}
+
+var pileInput = new[]
+{
+    new CardInfo("Удар", 1), new CardInfo("Защита", 1), new CardInfo("Удар", 1),
+    new CardInfo("Бэш", 2), new CardInfo("Ожог", -1), new CardInfo("Удар+", 1),
+};
+var pileExpected = new[]
+{
+    new DrawPileLine("Защита", 1, 1), new DrawPileLine("Удар", 1, 2), new DrawPileLine("Удар+", 1, 1),
+    new DrawPileLine("Бэш", 2, 1), new DrawPileLine("Ожог", -1, 1),
+};
+
+static void TestDrawPile_GroupsAndSorts(CardInfo[] input, DrawPileLine[] expected) =>
+    SameLines(expected, DrawPileSummary.Summarize(input), "groups and sorts");
+
+static void TestDrawPile_OrderIndependent(CardInfo[] input, DrawPileLine[] expected) =>
+    SameLines(expected, DrawPileSummary.Summarize(input.Reverse()), "order independent");
+
+static void TestDrawPile_Empty() =>
+    Check(DrawPileSummary.Summarize(Array.Empty<CardInfo>()).Count == 0, "empty");
+
+static void TestDamage_Basic()
+{
+    var d = DamageEstimate.Compute(27, 0, 10, 50, 0, false);
+    Same(17, d.HpLoss, "basic hp loss");
+    Same(DamageSeverity.Normal, d.Severity, "basic severity");
+}
+
+static void TestDamage_BlockDoesNotReduceUnblockable()
+{
+    var d = DamageEstimate.Compute(12, 4, 15, 50, 0, false);
+    Same(4, d.HpLoss, "unblockable hp loss");
+    Same(DamageSeverity.Normal, d.Severity, "unblockable severity");
+}
+
+static void TestDamage_Safe()
+{
+    var d = DamageEstimate.Compute(12, 0, 15, 50, 0, false);
+    Same(0, d.HpLoss, "safe hp loss");
+    Same(DamageSeverity.Safe, d.Severity, "safe severity");
+}
+
+static void TestDamage_Lethal()
+{
+    var d = DamageEstimate.Compute(30, 5, 0, 35, 0, false);
+    Same(35, d.HpLoss, "lethal hp loss");
+    Same(DamageSeverity.Lethal, d.Severity, "lethal severity");
+}
+
+static void TestDamage_Doom()
+{
+    Check(DamageEstimate.Compute(5, 0, 0, 20, 15, false).DoomLethal, "doom lethal");
+    Check(!DamageEstimate.Compute(5, 0, 0, 30, 15, false).DoomLethal, "doom not lethal");
+}
+
+static void TestGuard_IgnoresOutsidePlayPhase()
+{
+    var g = new EndTurnGuard();
+    Same(GuardAction.None, g.OnResourceGained(false, false, false, true, 0), "outside play phase");
+    Check(!g.IsEndBlocked(0.5, false), "not blocked outside play phase");
+}
+
+static void TestGuard_UndoWhenReady() =>
+    Same(GuardAction.UndoEndTurn, new EndTurnGuard().OnResourceGained(true, true, false, true, 0), "undo when ready");
+
+static void TestGuard_NoUndoWhenAllReadyOrCantBackOut()
+{
+    var g = new EndTurnGuard();
+    Same(GuardAction.None, g.OnResourceGained(true, true, true, true, 0), "all ready");
+    Same(GuardAction.None, g.OnResourceGained(true, true, false, false, 0), "cannot back out");
+}
+
+static void TestGuard_LockOneSecond()
+{
+    var g = new EndTurnGuard();
+    Same(GuardAction.Lock, g.OnResourceGained(true, false, false, true, 10), "lock");
+    Check(g.IsEndBlocked(10.5, false), "blocked at 10.5");
+    Check(!g.IsEndBlocked(11.01, false), "unblocked at 11.01");
+}
+
+static void TestGuard_UndoAllowedDuringLock()
+{
+    var g = new EndTurnGuard();
+    g.OnResourceGained(true, false, false, true, 10);
+    Check(!g.IsEndBlocked(10.5, true), "undo allowed during lock");
+}
+
+static void TestHpPreview_Loss()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, false);
+    Same("88 (\u22123)", t.Main, "loss text");
+    Same(BracketColor.Loss, t.Color, "loss colour");
+    Check(t.Warning == null, "loss no warning");
+}
+
+static void TestHpPreview_Remaining()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, true);
+    Same("88 (85)", t.Main, "remaining text");
+    Same(BracketColor.Loss, t.Color, "remaining colour");
+}
+
+static void TestHpPreview_Zero()
+{
+    var e = DamageEstimate.Compute(3, 0, 10, 88, 0, false);
+    var t = HpPreview.Format(e, 88, false);
+    Same("88 (0)", t.Main, "zero loss text");
+    Same(BracketColor.Safe, t.Color, "zero colour");
+    Same("88 (88)", HpPreview.Format(e, 88, true).Main, "zero remaining text");
+}
+
+static void TestHpPreview_Lethal()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(30, 5, 0, 35, 0, false), 35, false);
+    Same("35 (\u221235)", t.Main, "lethal text");
+    Same(BracketColor.Lethal, t.Color, "lethal colour");
+    Same("СМЕРТЬ", t.Warning, "lethal warning");
+}
+
+static void TestHpPreview_DoomLethal()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false);
+    Same(BracketColor.Lethal, t.Color, "doom colour");
+    Same("СМЕРТЬ (Рок)", t.Warning, "doom warning");
+}
+
+static void TestHpPreview_Unknown()
+{
+    var e = DamageEstimate.Compute(3, 0, 0, 88, 0, true);
+    var loss = HpPreview.Format(e, 88, false);
+    Same("88 (\u22123+?)", loss.Main, "unknown loss text");
+    Same(BracketColor.Unknown, loss.Color, "unknown colour");
+    Same("88 (85?)", HpPreview.Format(e, 88, true).Main, "unknown remaining text");
+}
+
+static void TestEnemyDamageLabel()
+{
+    Same("\u221215", EnemyDamageLabel.Format(15, false), "attack");
+    Same("?", EnemyDamageLabel.Format(0, true), "unknown");
+    Check(EnemyDamageLabel.Format(0, false) == null, "no attack");
+    Same("\u221215+?", EnemyDamageLabel.Format(15, true), "attack and unknown");
+}
+
+static PathCounts MapCounts(MapNode node, Dictionary<MapNode, PathCounts>? memo = null) =>
+    MapPaths.Compute(node, n => n.Room, n => n.Next, memo ?? new());
+
+static void TestMapPaths_ForkMaximisesEachTypeSeparately()
+{
+    // start -> A (elite -> elite -> boss) | B (rest -> rest -> shop -> boss), both rejoin at boss
+    var boss = new MapNode("boss", MapRoom.Other);
+    var a = new MapNode("a1", MapRoom.Elite, new MapNode("a2", MapRoom.Elite, boss));
+    var b = new MapNode("b1", MapRoom.RestSite, new MapNode("b2", MapRoom.RestSite, new MapNode("b3", MapRoom.Shop, boss)));
+    var start = new MapNode("start", MapRoom.Unknown, a, b);
+    var memo = new Dictionary<MapNode, PathCounts>();
+    Same(new PathCounts(2, 2, 1, 1, 0), MapCounts(start, memo), "fork maxima");
+    Same(new PathCounts(2, 0, 0, 0, 0), memo[a], "branch A");
+    Same(new PathCounts(0, 2, 1, 0, 0), memo[b], "branch B");
+}
+
+static void TestMapPaths_Chain()
+{
+    var chain = new MapNode("1", MapRoom.Treasure, new MapNode("2", MapRoom.Unknown,
+        new MapNode("3", MapRoom.Unknown, new MapNode("4", MapRoom.Other))));
+    Same(new PathCounts(0, 0, 0, 2, 1), MapCounts(chain), "chain");
+}
+
+static void TestMapPaths_NoChildren()
+{
+    Same(new PathCounts(1, 0, 0, 0, 0), MapCounts(new MapNode("e", MapRoom.Elite)), "leaf elite counts itself");
+    Same(default(PathCounts), MapCounts(new MapNode("boss", MapRoom.Other)), "leaf other");
+}
+
+static void TestMapPaths_Format()
+{
+    Same("Элитки 3 \u00b7 Костры 2 \u00b7 Магазины 1 \u00b7 ? 4 \u00b7 Сундуки 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1)), "all");
+    Same("Костры 2 \u00b7 ? 4", MapPaths.Format(new PathCounts(0, 2, 0, 4, 0)), "zeros omitted");
+    Check(MapPaths.Format(default) == null, "all zero shows nothing");
+}
+
+static ArchetypeData TestData() => ArchetypeData.Parse("""
+{ "characters": { "SILENT": [
+  { "id": "poison", "name": "Яд", "cards": { "DEADLY_POISON": "core", "NOXIOUS_FUMES": "core", "BOUNCING_FLASK": "core", "CATALYST": "support", "BACKFLIP": "support" },
+    "priority": [ { "min": 3, "cards": [ "BLUR", "CATALYST" ] } ], "relics": [ "SNECKO_SKULL" ] },
+  { "id": "shiv", "name": "Заточки", "cards": { "BLADE_DANCE": "core", "ACCURACY": "core", "CLOAK_AND_DAGGER": "support", "BACKFLIP": "support" },
+    "priority": [], "relics": [ "KUNAI" ] }
+] } }
+""");
+
+static Archetypes Silent(params string[] deck) => new(TestData(), "SILENT", deck);
+
+static void TestDeck_Counts()
+{
+    var s = DeckBreakdown.Summarize(new[]
+    {
+        new DeckCard(CardKind.Attack, 1), new DeckCard(CardKind.Attack, 0), new DeckCard(CardKind.Skill, 2),
+        new DeckCard(CardKind.Skill, 5), new DeckCard(CardKind.Power, 3), new DeckCard(CardKind.Attack, DeckBreakdown.CostX),
+        new DeckCard(CardKind.Other, DeckBreakdown.Unplayable), new DeckCard(CardKind.Other, 1),
+    });
+    Same(8, s.Total, "total");
+    Same(3, s.Attacks, "attacks");
+    Same(2, s.Skills, "skills");
+    Same(1, s.Powers, "powers");
+    Same(2, s.Other, "other");
+    Check(s.CostBuckets.SequenceEqual(new[] { 1, 2, 1, 2, 1 }), "buckets: " + string.Join(",", s.CostBuckets));
+}
+
+static void TestDeck_Empty() =>
+    Check(DeckBreakdown.Summarize(Array.Empty<DeckCard>()).CostBuckets.All(b => b == 0), "empty deck buckets");
+
+static void TestArch_ThresholdAndTie()
+{
+    // core 2 + support 1 = 3: below the threshold of 4 -> no path.
+    Check(Silent("DEADLY_POISON", "CATALYST").Path == null, "score 3 is no path");
+    Same("poison", Silent("DEADLY_POISON", "NOXIOUS_FUMES").Path?.Id, "score 4 is a path");
+    // poison 2+1 = 3 ... shiv 2+2 = 4 -> shiv wins by max.
+    Same("shiv", Silent("DEADLY_POISON", "CATALYST", "BLADE_DANCE", "ACCURACY").Path?.Id, "max wins");
+    // tie 4 vs 4 -> none.
+    Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BLADE_DANCE", "ACCURACY").Path == null, "tie is no path");
+    Check(new Archetypes(TestData(), "UNKNOWN", new[] { "BASH" }).Recommend("BASH") == null, "unknown character");
+}
+
+static void TestArch_RecommendTexts()
+{
+    var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP"); // poison, 3 cards, score 5
+    Same("★ Яд · у тебя 3", path.Recommend("BOUNCING_FLASK")?.Text, "path card");
+    Same(RecColor.Gold, path.Recommend("BOUNCING_FLASK")!.Color, "path card color");
+    Same(1, path.Recommend("BOUNCING_FLASK")!.Stars, "path card stars");
+    Same("★★ Яд — приоритет", path.Recommend("BLUR")?.Text, "priority-only card (not in cards)");
+    Same("★★ Яд — приоритет", path.Recommend("CATALYST")?.Text, "priority beats plain path card");
+    Same(2, path.Recommend("BLUR")!.Stars, "priority stars");
+    Same("мимо сборки (Заточки)", path.Recommend("BLADE_DANCE")?.Text, "off-path card");
+    Same(RecColor.Muted, path.Recommend("BLADE_DANCE")!.Color, "off-path color");
+    Same(0, path.Recommend("BLADE_DANCE")!.Stars, "off-path stars");
+    Check(path.Recommend("STRIKE") == null, "card not in table");
+    // Backflip is in both archetypes; on the poison path it is a path card.
+    Same("★ Яд · у тебя 3", path.Recommend("BACKFLIP")?.Text, "shared card goes to the path");
+
+    var none = Silent("BLADE_DANCE"); // no path yet
+    Same("Заточки · у тебя 1", none.Recommend("CLOAK_AND_DAGGER")?.Text, "other archetype, no path");
+    Same(RecColor.Cream, none.Recommend("CLOAK_AND_DAGGER")!.Color, "no-path color");
+    Same("Яд", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
+    Check(none.Recommend("BLUR") == null, "priority-only card without a fired rule");
+}
+
+static void TestArch_PriorityNeedsMin()
+{
+    // 2 poison cards: rule (min 3) not fired.
+    Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES").Recommend("BLUR") == null, "rule below min");
+    // 3 poison cards but no path (support only): rule fires.
+    Same("★★ Яд — приоритет", Silent("CATALYST", "BACKFLIP", "DEADLY_POISON").Recommend("BLUR")?.Text, "rule at min");
+}
+
+static void TestArch_Relic()
+{
+    var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES");
+    Same("★ усиливает Яд", path.RecommendRelic("SNECKO_SKULL")?.Text, "relic of the path");
+    Check(path.RecommendRelic("KUNAI") == null, "relic of another archetype");
+    Check(Silent("BLADE_DANCE").RecommendRelic("KUNAI") == null, "no path, no relic hint");
+}
+
+static void TestArch_RealFile()
+{
+    var dir = new DirectoryInfo(AppContext.BaseDirectory);
+    while (dir != null && !File.Exists(Path.Combine(dir.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json"))) dir = dir.Parent;
+    Check(dir != null, "archetypes.json not found");
+    var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(dir!.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json")));
+    Check(data.Characters.Count == 5 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
+}
+
+TestSmoke();
+TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
+TestDrawPile_OrderIndependent(pileInput, pileExpected);
+TestDrawPile_Empty();
+TestDamage_Basic();
+TestDamage_BlockDoesNotReduceUnblockable();
+TestDamage_Safe();
+TestDamage_Lethal();
+TestDamage_Doom();
+TestGuard_IgnoresOutsidePlayPhase();
+TestGuard_UndoWhenReady();
+TestGuard_NoUndoWhenAllReadyOrCantBackOut();
+TestGuard_LockOneSecond();
+TestGuard_UndoAllowedDuringLock();
+TestHpPreview_Loss();
+TestHpPreview_Remaining();
+TestHpPreview_Zero();
+TestHpPreview_Lethal();
+TestHpPreview_DoomLethal();
+TestHpPreview_Unknown();
+TestEnemyDamageLabel();
+TestMapPaths_ForkMaximisesEachTypeSeparately();
+TestMapPaths_Chain();
+TestMapPaths_NoChildren();
+TestMapPaths_Format();
+TestDeck_Counts();
+TestDeck_Empty();
+TestTags();
+TestArch_ThresholdAndTie();
+TestArch_RecommendTexts();
+TestArch_PriorityNeedsMin();
+TestArch_Relic();
+TestArch_RealFile();
+Console.WriteLine("ALL PASSED");
+
+record MapNode(string Name, MapRoom Room, params MapNode[] Next);
