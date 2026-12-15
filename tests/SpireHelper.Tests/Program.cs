@@ -156,6 +156,42 @@ static void TestEnemyDamageLabel()
     Same("\u221215+?", EnemyDamageLabel.Format(15, true), "attack and unknown");
 }
 
+static PathCounts MapCounts(MapNode node, Dictionary<MapNode, PathCounts>? memo = null) =>
+    MapPaths.Compute(node, n => n.Room, n => n.Next, memo ?? new());
+
+static void TestMapPaths_ForkMaximisesEachTypeSeparately()
+{
+    // start -> A (elite -> elite -> boss) | B (rest -> rest -> shop -> boss), both rejoin at boss
+    var boss = new MapNode("boss", MapRoom.Other);
+    var a = new MapNode("a1", MapRoom.Elite, new MapNode("a2", MapRoom.Elite, boss));
+    var b = new MapNode("b1", MapRoom.RestSite, new MapNode("b2", MapRoom.RestSite, new MapNode("b3", MapRoom.Shop, boss)));
+    var start = new MapNode("start", MapRoom.Unknown, a, b);
+    var memo = new Dictionary<MapNode, PathCounts>();
+    Same(new PathCounts(2, 2, 1, 1, 0), MapCounts(start, memo), "fork maxima");
+    Same(new PathCounts(2, 0, 0, 0, 0), memo[a], "branch A");
+    Same(new PathCounts(0, 2, 1, 0, 0), memo[b], "branch B");
+}
+
+static void TestMapPaths_Chain()
+{
+    var chain = new MapNode("1", MapRoom.Treasure, new MapNode("2", MapRoom.Unknown,
+        new MapNode("3", MapRoom.Unknown, new MapNode("4", MapRoom.Other))));
+    Same(new PathCounts(0, 0, 0, 2, 1), MapCounts(chain), "chain");
+}
+
+static void TestMapPaths_NoChildren()
+{
+    Same(new PathCounts(1, 0, 0, 0, 0), MapCounts(new MapNode("e", MapRoom.Elite)), "leaf elite counts itself");
+    Same(default(PathCounts), MapCounts(new MapNode("boss", MapRoom.Other)), "leaf other");
+}
+
+static void TestMapPaths_Format()
+{
+    Same("Элитки 3 \u00b7 Костры 2 \u00b7 Магазины 1 \u00b7 ? 4 \u00b7 Сундуки 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1)), "all");
+    Same("Костры 2 \u00b7 ? 4", MapPaths.Format(new PathCounts(0, 2, 0, 4, 0)), "zeros omitted");
+    Check(MapPaths.Format(default) == null, "all zero shows nothing");
+}
+
 TestSmoke();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
@@ -177,4 +213,10 @@ TestHpPreview_Lethal();
 TestHpPreview_DoomLethal();
 TestHpPreview_Unknown();
 TestEnemyDamageLabel();
+TestMapPaths_ForkMaximisesEachTypeSeparately();
+TestMapPaths_Chain();
+TestMapPaths_NoChildren();
+TestMapPaths_Format();
 Console.WriteLine("ALL PASSED");
+
+record MapNode(string Name, MapRoom Room, params MapNode[] Next);
