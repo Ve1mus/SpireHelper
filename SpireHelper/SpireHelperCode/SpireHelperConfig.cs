@@ -17,4 +17,6 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowMapHint { get; set; } = true;
     public static bool ShowDeckBreakdown { get; set; } = true;
     public static bool ShowRecommendations { get; set; } = true;
+    public static bool ShowTeammateHand { get; set; } = true;
+    public static bool ShowTeammateTags { get; set; } = true;
 }

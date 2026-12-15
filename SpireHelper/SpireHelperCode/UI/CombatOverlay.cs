@@ -21,6 +21,7 @@ public partial class CombatOverlay : Control
     private readonly DrawPilePanel _drawPile = new();
     private readonly HpPreviewLabel _hpPreview = new();
     private readonly EnemyDamageLabels _enemyDamage = new();
+    private readonly Coop.CoopView _coop = new();
     private double _sinceRefresh = RefreshSeconds;
     private bool _failed;
 
@@ -60,6 +61,7 @@ public partial class CombatOverlay : Control
         AddChild(_drawPile);
         AddChild(_hpPreview);
         AddChild(_enemyDamage);
+        AddChild(_coop);
         _toast.AddThemeFontSizeOverride("font_size", 24);
         _toast.AddThemeConstantOverride("outline_size", 3);
         _toast.AddThemeColorOverride("font_outline_color", UiStyle.Outline);
@@ -193,6 +195,7 @@ public partial class CombatOverlay : Control
             if (_drawPile.Visible) _drawPile.Reposition(this, EnergyAnchor ?? pileButton!);
             if (showHp) _hpPreview.Reposition(this, Me.Creature);
             if (showEnemy) _enemyDamage.Reposition();
+            _coop.Update(delta, State, SpireHelperConfig.ShowTeammateTags, SpireHelperConfig.ShowTeammateHand);
         }
         catch (Exception e)
         {

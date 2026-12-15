@@ -19,7 +19,7 @@ public static class CombatReader
         PileType.Draw.GetPile(me).Cards.Select(c => new CardInfo(c.Title, CostOf(c))).ToList();
 
     // -1 for unplayable and X-cost cards.
-    private static int CostOf(CardModel card)
+    public static int CostOf(CardModel card)
     {
         if (card.Keywords.Contains(CardKeyword.Unplayable) || card.EnergyCost.CostsX) return -1;
         return Math.Max(-1, card.EnergyCost.GetWithModifiers(CostModifiers.All));
