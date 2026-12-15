@@ -100,6 +100,73 @@ static void TestGuard_UndoAllowedDuringLock()
     Check(!g.IsEndBlocked(10.5, true), "undo allowed during lock");
 }
 
+static void TestHpPreview_Loss()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, false);
+    Same("88 (\u22123)", t.Main, "loss text");
+    Same(BracketColor.Loss, t.Color, "loss colour");
+    Check(t.Warning == null, "loss no warning");
+}
+
+static void TestHpPreview_Remaining()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, true);
+    Same("88 (85)", t.Main, "remaining text");
+    Same(BracketColor.Loss, t.Color, "remaining colour");
+}
+
+static void TestHpPreview_Zero()
+{
+    var e = DamageEstimate.Compute(3, 0, 10, 88, 0, false);
+    var t = HpPreview.Format(e, 88, false);
+    Same("88 (0)", t.Main, "zero loss text");
+    Same(BracketColor.Safe, t.Color, "zero colour");
+    Same("88 (88)", HpPreview.Format(e, 88, true).Main, "zero remaining text");
+}
+
+static void TestHpPreview_Lethal()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(30, 5, 0, 35, 0, false), 35, false);
+    Same("35 (\u221235)", t.Main, "lethal text");
+    Same(BracketColor.Lethal, t.Color, "lethal colour");
+    Same("СМЕРТЬ", t.Warning, "lethal warning");
+}
+
+static void TestHpPreview_DoomLethal()
+{
+    var t = HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false);
+    Same(BracketColor.Lethal, t.Color, "doom colour");
+    Same("СМЕРТЬ (Рок)", t.Warning, "doom warning");
+}
+
+static void TestHpPreview_Unknown()
+{
+    var e = DamageEstimate.Compute(3, 0, 0, 88, 0, true);
+    var loss = HpPreview.Format(e, 88, false);
+    Same("88 (\u22123+?)", loss.Main, "unknown loss text");
+    Same(BracketColor.Unknown, loss.Color, "unknown colour");
+    Same("88 (85?)", HpPreview.Format(e, 88, true).Main, "unknown remaining text");
+}
+
+static void TestEnemyDamageLabel()
+{
+    Same("\u221215", EnemyDamageLabel.Format(15, false), "attack");
+    Same("?", EnemyDamageLabel.Format(0, true), "unknown");
+    Check(EnemyDamageLabel.Format(0, false) == null, "no attack");
+    Same("\u221215+?", EnemyDamageLabel.Format(15, true), "attack and unknown");
+}
+
+static void TestDrawPile_Truncate()
+{
+    var lines = Enumerable.Range(0, 15).Select(i => new DrawPileLine($"C{i}", 1, 1)).ToList();
+    var (visible, hidden) = DrawPileSummary.Truncate(lines, 12);
+    Same(12, visible.Count, "truncated visible");
+    Same(3, hidden, "truncated hidden");
+    var (all, none) = DrawPileSummary.Truncate(lines.Take(12).ToList(), 12);
+    Same(12, all.Count, "no truncation visible");
+    Same(0, none, "no truncation hidden");
+}
+
 TestSmoke();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
@@ -114,4 +181,12 @@ TestGuard_UndoWhenReady();
 TestGuard_NoUndoWhenAllReadyOrCantBackOut();
 TestGuard_LockOneSecond();
 TestGuard_UndoAllowedDuringLock();
+TestHpPreview_Loss();
+TestHpPreview_Remaining();
+TestHpPreview_Zero();
+TestHpPreview_Lethal();
+TestHpPreview_DoomLethal();
+TestHpPreview_Unknown();
+TestEnemyDamageLabel();
+TestDrawPile_Truncate();
 Console.WriteLine("ALL PASSED");
