@@ -19,7 +19,8 @@ public partial class CombatOverlay : Control
     private const double RefreshSeconds = 0.25;
 
     private readonly DrawPilePanel _drawPile = new();
-    private readonly DamagePanel _damage = new();
+    private readonly HpPreviewLabel _hpPreview = new();
+    private readonly EnemyDamageLabels _enemyDamage = new();
     private double _sinceRefresh = RefreshSeconds;
     private bool _failed;
 
@@ -56,12 +57,13 @@ public partial class CombatOverlay : Control
 
     public override void _Ready()
     {
-        _drawPile.Position = new Vector2(10, 130);
         AddChild(_drawPile);
-        AddChild(_damage);
+        AddChild(_hpPreview);
+        AddChild(_enemyDamage);
         _toast.AddThemeFontSizeOverride("font_size", 24);
-        _toast.AddThemeConstantOverride("outline_size", 6);
-        _toast.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _toast.AddThemeConstantOverride("outline_size", 3);
+        _toast.AddThemeColorOverride("font_outline_color", UiStyle.Outline);
+        _toast.AddThemeColorOverride("font_color", UiStyle.Cream);
         AddChild(_toast);
     }
 
@@ -87,7 +89,7 @@ public partial class CombatOverlay : Control
 
     /// <summary>True while a recent gain should swallow "End turn" (never the "Undo" press).</summary>
     public bool IsEndBlocked() =>
-        _guard.IsEndBlocked(Now, CombatManager.Instance.IsPlayerReadyToEndTurn(Me));
+        SpireHelperConfig.GuardEndTurn && _guard.IsEndBlocked(Now, CombatManager.Instance.IsPlayerReadyToEndTurn(Me));
 
     private static double Now => Time.GetTicksMsec() / 1000.0;
 
@@ -105,6 +107,7 @@ public partial class CombatOverlay : Control
 
     private void OnGain(string what)
     {
+        if (!SpireHelperConfig.GuardEndTurn) return;
         var manager = CombatManager.Instance;
         var action = _guard.OnResourceGained(
             Me.PlayerCombatState?.Phase == PlayerTurnPhase.Play,
@@ -150,23 +153,37 @@ public partial class CombatOverlay : Control
                 + new Vector2(button.Size.X - _toast.Size.X, -_toast.Size.Y - 10);
     }
 
+    private NDrawPileButton? DrawPileButton => NCombatRoom.Instance?.Ui?.DrawPile;
+
     public override void _Process(double delta)
     {
         if (_failed) return;
         try
         {
             UpdateGuardVisuals();
-            var phase = Me.PlayerCombatState?.Phase;
-            _damage.Visible = phase == PlayerTurnPhase.Play;
+            bool myTurn = Me.PlayerCombatState?.Phase == PlayerTurnPhase.Play;
+            bool showEnemy = SpireHelperConfig.ShowEnemyDamage && myTurn;
+            bool showHp = SpireHelperConfig.ShowHpPreview && myTurn;
+            bool showPile = SpireHelperConfig.ShowDrawPile;
+            var pileButton = DrawPileButton;
+            _drawPile.Visible = showPile && pileButton != null && IsInstanceValid(pileButton);
+            _hpPreview.Visible = showHp;
+            _enemyDamage.Visible = showEnemy;
+            if (!showEnemy) _enemyDamage.Clear();
+
             _sinceRefresh += delta;
             if (_sinceRefresh >= RefreshSeconds)
             {
                 _sinceRefresh = 0;
-                _drawPile.Refresh(CombatReader.DrawPile(Me));
-                if (_damage.Visible)
-                    _damage.Refresh(CombatReader.Damage(State, Me), Me.Creature.Block, Me.Creature.CurrentHp);
+                if (_drawPile.Visible) _drawPile.Refresh(CombatReader.DrawPile(Me));
+                if (showEnemy) _enemyDamage.Refresh(CombatReader.EnemyDamage(State, Me));
+                if (showHp)
+                    _hpPreview.Refresh(CombatReader.Damage(State, Me), Me.Creature.Block, Me.Creature.CurrentHp,
+                        SpireHelperConfig.ShowRemainingHp);
             }
-            if (_damage.Visible) _damage.Reposition(this, Me.Creature);
+            if (_drawPile.Visible) _drawPile.Reposition(this, pileButton!);
+            if (showHp) _hpPreview.Reposition(this, Me.Creature);
+            if (showEnemy) _enemyDamage.Reposition();
         }
         catch (Exception e)
         {

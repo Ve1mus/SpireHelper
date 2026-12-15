@@ -25,6 +25,24 @@ public static class CombatReader
         return Math.Max(-1, card.EnergyCost.GetWithModifiers(CostModifiers.All));
     }
 
+    /// <summary>Per living enemy: total attack damage to the local player (before block) and whether it has a hidden intent.</summary>
+    public static IReadOnlyList<(Creature Enemy, int Damage, bool Unknown)> EnemyDamage(CombatState state, Player me)
+    {
+        var result = new List<(Creature, int, bool)>();
+        foreach (var enemy in state.Enemies.Where(e => e.IsAlive && e.Monster != null))
+        {
+            int damage = 0;
+            bool unknown = false;
+            foreach (var intent in enemy.Monster!.NextMove.Intents)
+            {
+                if (intent is AttackIntent attack) damage += attack.GetTotalDamage(state.Allies, enemy);
+                else if (intent is HiddenIntent or UnknownIntent) unknown = true;
+            }
+            result.Add((enemy, damage, unknown));
+        }
+        return result;
+    }
+
     public static DamageSources Damage(CombatState state, Player me)
     {
         int blockable = 0, unblockable = 0, doom = 0;
@@ -39,13 +57,10 @@ public static class CombatReader
         }
 
         // Enemy attacks (counted in the main total, not listed as "extra").
-        foreach (var enemy in state.Enemies.Where(e => e.IsAlive && e.Monster != null))
+        foreach (var (_, damage, isUnknown) in EnemyDamage(state, me))
         {
-            foreach (var intent in enemy.Monster!.NextMove.Intents)
-            {
-                if (intent is AttackIntent attack) blockable += attack.GetTotalDamage(state.Allies, enemy);
-                else if (intent is HiddenIntent or UnknownIntent) unknown = true;
-            }
+            blockable += damage;
+            unknown |= isUnknown;
         }
 
         // Cards in hand with an end-of-turn effect.
@@ -90,6 +105,6 @@ public static class CombatReader
             }
         }
 
-        return new DamageSources(blockable, unblockable, unknown, doom, extra.Select(kv => $"{kv.Key} {kv.Value}").ToList());
+        return new DamageSources(blockable, unblockable, unknown, doom, extra.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}").ToList());
     }
 }
