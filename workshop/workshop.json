@@ -3,6 +3,6 @@
   "visibility": "public",
   "changeNote": "v0.1.0 — first release",
   "tags": ["QoL", "Utility", "Multiplayers"],
-  "dependencies": ["3737335127"],
+  "dependencies": [3737335127],
   "contentDescriptors": []
 }

@@ -31,7 +31,9 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 ## Install
 
-Requires [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10 or newer (for the settings menu).
+**Steam Workshop:** subscribe to [SpireHelper](https://steamcommunity.com/sharedfiles/filedetails/?id=3856939947) — Steam installs BaseLib with it. On Windows and macOS alike.
+
+**Manually:** requires [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10 or newer (for the settings menu).
 
 1. Download the `SpireHelper` folder (`SpireHelper.dll`, `SpireHelper.json`, `SpireHelper.pck`) and BaseLib.
 2. Put both folders into the `mods` folder next to the game:
