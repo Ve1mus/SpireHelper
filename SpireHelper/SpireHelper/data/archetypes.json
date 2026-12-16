@@ -4,7 +4,6 @@
   "IRONCLAD": [
    {
     "id": "vuln",
-    "name": "Сила и Уязвимость",
     "cards": {
      "BASH": "core",
      "DOMINATE": "core",
@@ -34,7 +33,6 @@
    },
    {
     "id": "exhaust",
-    "name": "Сжигание",
     "cards": {
      "BURNING_PACT": "core",
      "FEEL_NO_PAIN": "core",
@@ -64,7 +62,6 @@
    },
    {
     "id": "block",
-    "name": "Блок",
     "cards": {
      "BODY_SLAM": "core",
      "BARRICADE": "core",
@@ -93,7 +90,6 @@
    },
    {
     "id": "hp",
-    "name": "Кровь и HP",
     "cards": {
      "BLOODLETTING": "core",
      "FEED": "core",
@@ -123,7 +119,6 @@
    },
    {
     "id": "heavy",
-    "name": "Тяжёлые атаки",
     "cards": {
      "BLUDGEON": "core",
      "CINDER": "core",
@@ -153,7 +148,6 @@
   "SILENT": [
    {
     "id": "shiv",
-    "name": "Заточки",
     "cards": {
      "BLADE_DANCE": "core",
      "CLOAK_AND_DAGGER": "core",
@@ -187,7 +181,6 @@
    },
    {
     "id": "poison",
-    "name": "Яд",
     "cards": {
      "DEADLY_POISON": "core",
      "BOUNCING_FLASK": "core",
@@ -218,7 +211,6 @@
    },
    {
     "id": "discard",
-    "name": "Сброс",
     "cards": {
      "ACROBATICS": "core",
      "CALCULATED_GAMBLE": "core",
@@ -249,7 +241,6 @@
    },
    {
     "id": "footwork",
-    "name": "Ловкость и защита",
     "cards": {
      "FOOTWORK": "core",
      "BACKFLIP": "core",
@@ -275,7 +266,6 @@
    },
    {
     "id": "rare",
-    "name": "Редкие взрывы",
     "cards": {
      "ADRENALINE": "core",
      "BURST": "core",
@@ -304,7 +294,6 @@
   "NECROBINDER": [
    {
     "id": "soul",
-    "name": "Души",
     "cards": {
      "CAPTURE_SPIRIT": "core",
      "DREDGE": "core",
@@ -330,7 +319,6 @@
    },
    {
     "id": "summon",
-    "name": "Призыв",
     "cards": {
      "BODYGUARD": "core",
      "GRAVE_WARDEN": "core",
@@ -356,7 +344,6 @@
    },
    {
     "id": "doom",
-    "name": "Рок",
     "cards": {
      "COUNTDOWN": "core",
      "DIRGE": "core",
@@ -381,7 +368,6 @@
    },
    {
     "id": "debuff",
-    "name": "Ослабление",
     "cards": {
      "DEBILITATE": "core",
      "FEAR": "core",
@@ -405,7 +391,6 @@
    },
    {
     "id": "highcost",
-    "name": "Дорогой взрыв",
     "cards": {
      "BURY": "core",
      "BANSHEES_CRY": "core",
@@ -430,7 +415,6 @@
   "REGENT": [
    {
     "id": "stars",
-    "name": "Звёзды",
     "cards": {
      "GLOW": "core",
      "GATHER_LIGHT": "core",
@@ -454,7 +438,6 @@
    },
    {
     "id": "zero",
-    "name": "Нулевая цена",
     "cards": {
      "ALIGNMENT": "core",
      "FALLING_STAR": "core",
@@ -477,7 +460,6 @@
    },
    {
     "id": "command",
-    "name": "Приказы",
     "cards": {
      "CHARGE": "core",
      "CONQUEROR": "core",
@@ -500,7 +482,6 @@
    },
    {
     "id": "power",
-    "name": "Силы",
     "cards": {
      "ARSENAL": "core",
      "GENESIS": "core",
@@ -523,7 +504,6 @@
    },
    {
     "id": "cosmic",
-    "name": "Космический взрыв",
     "cards": {
      "BIG_BANG": "core",
      "BOMBARDMENT": "core",
@@ -547,7 +527,6 @@
   "DEFECT": [
    {
     "id": "lightning",
-    "name": "Молния и Фокус",
     "cards": {
      "BALL_LIGHTNING": "core",
      "BEAM_CELL": "core",
@@ -577,7 +556,6 @@
    },
    {
     "id": "frost",
-    "name": "Лёд и Блок",
     "cards": {
      "COLD_SNAP": "core",
      "COOLHEADED": "core",
@@ -602,7 +580,6 @@
    },
    {
     "id": "claw",
-    "name": "Нулевые карты",
     "cards": {
      "CLAW": "core",
      "FTL": "core",
@@ -625,7 +602,6 @@
    },
    {
     "id": "dark",
-    "name": "Тёмные шары",
     "cards": {
      "DARKNESS": "core",
      "CHAOS": "core",
@@ -650,7 +626,6 @@
    },
    {
     "id": "power",
-    "name": "Силы",
     "cards": {
      "CREATIVE_AI": "core",
      "ECHO_FORM": "core",

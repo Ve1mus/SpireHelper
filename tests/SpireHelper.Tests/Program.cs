@@ -17,28 +17,28 @@ static void TestSmoke() => Check(true, "smoke");
 static void TestTags()
 {
     var none = Array.Empty<TagCard>();
-    Check(TeammateTags.Build(none, 3).Count == 0, "tags: empty hand");
+    Check(TeammateTags.Build(none, 3, TestLoc.Rus).Count == 0, "tags: empty hand");
 
     var all = new[]
     {
         new TagCard(CardEffect.Cards | CardEffect.Block, 1), new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0),
         new TagCard(CardEffect.Energy, 0), new TagCard(CardEffect.Strength, 2), new TagCard(CardEffect.None, 5),
     };
-    var tags = TeammateTags.Build(all, 3);
+    var tags = TeammateTags.Build(all, 3, TestLoc.Rus);
     Same("Уязв.,Слаб.,Сила,Броня,Энергия,Карты", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
     Check(tags.All(t => !t.Muted), "tags: all affordable");
 
     // Muted only when every card giving the tag is unaffordable.
     var mixed = new[] { new TagCard(CardEffect.Block, 2), new TagCard(CardEffect.Block, 1), new TagCard(CardEffect.Cards, 3) };
-    var m = TeammateTags.Build(mixed, 1);
+    var m = TeammateTags.Build(mixed, 1, TestLoc.Rus);
     Check(!m.Single(t => t.Text == "Броня").Muted, "tags: one affordable card keeps tag lit");
     Check(m.Single(t => t.Text == "Карты").Muted, "tags: only unaffordable card mutes tag");
-    Check(TeammateTags.Build(mixed, 0).Single(t => t.Text == "Броня").Muted, "tags: both unaffordable mutes");
+    Check(TeammateTags.Build(mixed, 0, TestLoc.Rus).Single(t => t.Text == "Броня").Muted, "tags: both unaffordable mutes");
 
     // X-cost (-1) is always affordable; cost equal to energy is affordable.
-    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0).Single().Muted, "tags: X cost");
-    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 2) }, 2).Single().Muted, "tags: cost == energy");
-    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 3) }, 2).Single().Muted, "tags: cost > energy");
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0, TestLoc.Rus).Single().Muted, "tags: X cost");
+    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 2) }, 2, TestLoc.Rus).Single().Muted, "tags: cost == energy");
+    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 3) }, 2, TestLoc.Rus).Single().Muted, "tags: cost > energy");
 }
 
 var pileInput = new[]
@@ -129,7 +129,7 @@ static void TestGuard_UndoAllowedDuringLock()
 
 static void TestHpPreview_Loss()
 {
-    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, false);
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, false, TestLoc.Rus);
     Same("88 (\u22123)", t.Main, "loss text");
     Same(BracketColor.Loss, t.Color, "loss colour");
     Check(t.Warning == null, "loss no warning");
@@ -137,7 +137,7 @@ static void TestHpPreview_Loss()
 
 static void TestHpPreview_Remaining()
 {
-    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, true);
+    var t = HpPreview.Format(DamageEstimate.Compute(3, 0, 0, 88, 0, false), 88, true, TestLoc.Rus);
     Same("88 (85)", t.Main, "remaining text");
     Same(BracketColor.Loss, t.Color, "remaining colour");
 }
@@ -145,15 +145,15 @@ static void TestHpPreview_Remaining()
 static void TestHpPreview_Zero()
 {
     var e = DamageEstimate.Compute(3, 0, 10, 88, 0, false);
-    var t = HpPreview.Format(e, 88, false);
+    var t = HpPreview.Format(e, 88, false, TestLoc.Rus);
     Same("88 (0)", t.Main, "zero loss text");
     Same(BracketColor.Safe, t.Color, "zero colour");
-    Same("88 (88)", HpPreview.Format(e, 88, true).Main, "zero remaining text");
+    Same("88 (88)", HpPreview.Format(e, 88, true, TestLoc.Rus).Main, "zero remaining text");
 }
 
 static void TestHpPreview_Lethal()
 {
-    var t = HpPreview.Format(DamageEstimate.Compute(30, 5, 0, 35, 0, false), 35, false);
+    var t = HpPreview.Format(DamageEstimate.Compute(30, 5, 0, 35, 0, false), 35, false, TestLoc.Rus);
     Same("35 (\u221235)", t.Main, "lethal text");
     Same(BracketColor.Lethal, t.Color, "lethal colour");
     Same("СМЕРТЬ", t.Warning, "lethal warning");
@@ -161,7 +161,7 @@ static void TestHpPreview_Lethal()
 
 static void TestHpPreview_DoomLethal()
 {
-    var t = HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false);
+    var t = HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false, TestLoc.Rus);
     Same(BracketColor.Lethal, t.Color, "doom colour");
     Same("СМЕРТЬ (Рок)", t.Warning, "doom warning");
 }
@@ -169,10 +169,10 @@ static void TestHpPreview_DoomLethal()
 static void TestHpPreview_Unknown()
 {
     var e = DamageEstimate.Compute(3, 0, 0, 88, 0, true);
-    var loss = HpPreview.Format(e, 88, false);
+    var loss = HpPreview.Format(e, 88, false, TestLoc.Rus);
     Same("88 (\u22123+?)", loss.Main, "unknown loss text");
     Same(BracketColor.Unknown, loss.Color, "unknown colour");
-    Same("88 (85?)", HpPreview.Format(e, 88, true).Main, "unknown remaining text");
+    Same("88 (85?)", HpPreview.Format(e, 88, true, TestLoc.Rus).Main, "unknown remaining text");
 }
 
 static void TestEnemyDamageLabel()
@@ -214,21 +214,21 @@ static void TestMapPaths_NoChildren()
 
 static void TestMapPaths_Format()
 {
-    Same("Элитки 3 \u00b7 Костры 2 \u00b7 Магазины 1 \u00b7 ? 4 \u00b7 Сундуки 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1)), "all");
-    Same("Костры 2 \u00b7 ? 4", MapPaths.Format(new PathCounts(0, 2, 0, 4, 0)), "zeros omitted");
-    Check(MapPaths.Format(default) == null, "all zero shows nothing");
+    Same("Элитки 3 \u00b7 Костры 2 \u00b7 Магазины 1 \u00b7 ? 4 \u00b7 Сундуки 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1), TestLoc.Rus), "all");
+    Same("Костры 2 \u00b7 ? 4", MapPaths.Format(new PathCounts(0, 2, 0, 4, 0), TestLoc.Rus), "zeros omitted");
+    Check(MapPaths.Format(default, TestLoc.Rus) == null, "all zero shows nothing");
 }
 
 static ArchetypeData TestData() => ArchetypeData.Parse("""
 { "characters": { "SILENT": [
-  { "id": "poison", "name": "Яд", "cards": { "DEADLY_POISON": "core", "NOXIOUS_FUMES": "core", "BOUNCING_FLASK": "core", "CATALYST": "support", "BACKFLIP": "support" },
+  { "id": "poison", "cards": { "DEADLY_POISON": "core", "NOXIOUS_FUMES": "core", "BOUNCING_FLASK": "core", "CATALYST": "support", "BACKFLIP": "support" },
     "priority": [ { "min": 3, "cards": [ "BLUR", "CATALYST" ] } ], "relics": [ "SNECKO_SKULL" ] },
-  { "id": "shiv", "name": "Заточки", "cards": { "BLADE_DANCE": "core", "ACCURACY": "core", "CLOAK_AND_DAGGER": "support", "BACKFLIP": "support" },
+  { "id": "shiv", "cards": { "BLADE_DANCE": "core", "ACCURACY": "core", "CLOAK_AND_DAGGER": "support", "BACKFLIP": "support" },
     "priority": [], "relics": [ "KUNAI" ] }
 ] } }
 """);
 
-static Archetypes Silent(params string[] deck) => new(TestData(), "SILENT", deck);
+static Archetypes Silent(params string[] deck) => new(TestData(), "SILENT", deck, TestLoc.Rus);
 
 static void TestDeck_Counts()
 {
@@ -258,7 +258,7 @@ static void TestArch_ThresholdAndTie()
     Same("shiv", Silent("DEADLY_POISON", "CATALYST", "BLADE_DANCE", "ACCURACY").Path?.Id, "max wins");
     // tie 4 vs 4 -> none.
     Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BLADE_DANCE", "ACCURACY").Path == null, "tie is no path");
-    Check(new Archetypes(TestData(), "UNKNOWN", new[] { "BASH" }).Recommend("BASH") == null, "unknown character");
+    Check(new Archetypes(TestData(), "UNKNOWN", new[] { "BASH" }, TestLoc.Rus).Recommend("BASH") == null, "unknown character");
 }
 
 static void TestArch_RecommendTexts()
@@ -309,6 +309,71 @@ static void TestArch_RealFile()
     Check(data.Characters.Count == 5 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
 }
 
+static void TestLoc_English()
+{
+    var en = TestLoc.Eng;
+    Same("Elites 3 \u00b7 Rest sites 2 \u00b7 Shops 1 \u00b7 ? 4 \u00b7 Chests 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1), en), "en map");
+    Same("DEATH (Doom)", HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false, en).Warning, "en doom");
+    Same("Vuln.,Weak,Strength,Block,Energy,Cards", string.Join(",", TeammateTags.Build(new[]
+        { new TagCard(CardEffect.Vulnerable | CardEffect.Weak | CardEffect.Strength | CardEffect.Block | CardEffect.Energy | CardEffect.Cards, 0) }, 3, en).Select(t => t.Text)), "en tags");
+    var path = new Archetypes(TestData(), "SILENT", new[] { "DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP" }, en);
+    Same("\u2605 Poison \u00b7 you have 3", path.Recommend("BOUNCING_FLASK")?.Text, "en path card");
+    Same("\u2605\u2605 Poison \u2014 priority", path.Recommend("BLUR")?.Text, "en priority");
+    Same("off-build (Shivs)", path.Recommend("BLADE_DANCE")?.Text, "en off-path");
+    Same("\u2605 boosts Poison", path.RecommendRelic("SNECKO_SKULL")?.Text, "en relic");
+    Same("Attacks 3 \u00b7 Skills 2 \u00b7 Powers 1 \u00b7 Other 0", en.F("SPIREHELPER.ui.deck_types", ("attacks", 3), ("skills", 2), ("powers", 1), ("other", 0)), "en deck types");
+}
+
+// Every language has exactly the keys of eng, the same {placeholders} per key, no empty text; the C hint keeps the letter C.
+static void TestLoc_SameKeysInAllLanguages()
+{
+    var eng = TestLoc.Load("eng");
+    var langs = TestLoc.Languages();
+    Same(16, langs.Count, "16 languages");
+    foreach (var lang in langs)
+    {
+        var table = TestLoc.Load(lang);
+        Check(table.Keys.ToHashSet().SetEquals(eng.Keys), $"{lang}: key set differs from eng: missing [{string.Join(", ", eng.Keys.Except(table.Keys))}], extra [{string.Join(", ", table.Keys.Except(eng.Keys))}]");
+        foreach (var (key, text) in table)
+        {
+            Check(!string.IsNullOrWhiteSpace(text), $"{lang}: empty {key}");
+            Check(TestLoc.Placeholders(text).SetEquals(TestLoc.Placeholders(eng[key])), $"{lang}: placeholders of {key} differ from eng: {text}");
+        }
+        Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
+    }
+    Same(64, eng.Count, "key count");
+}
+
+// Every literal SPIREHELPER key written in the code (UI, Logic) exists.
+static void TestLoc_KeysUsedByCodeExist()
+{
+    var eng = TestLoc.Load("eng");
+    var code = Path.Combine(TestLoc.Root(), "SpireHelper", "SpireHelperCode");
+    var used = Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories)
+        .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"(SPIREHELPER\\.(?:ui|mod_title)[A-Za-z_.]*)\"").Select(m => m.Groups[1].Value))
+        .ToHashSet();
+    Check(used.Count >= 25, "found keys in code: " + used.Count);
+    foreach (var key in used) Check(eng.ContainsKey(key), $"key used in code is missing from eng: {key}");
+    // No Cyrillic string literals left in the code (comments are fine).
+    foreach (var f in Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories))
+        foreach (var line in File.ReadAllLines(f))
+            Check(!System.Text.RegularExpressions.Regex.IsMatch(line.Split("//")[0], "[\u0400-\u04FF]"), $"Cyrillic literal in {Path.GetFileName(f)}: {line.Trim()}");
+}
+
+// Every archetype of the real archetypes.json has a name in every language.
+static void TestLoc_ArchetypeNames()
+{
+    var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(TestLoc.Root(), "SpireHelper", "SpireHelper", "data", "archetypes.json")));
+    var wanted = data.Characters.SelectMany(c => c.Value.Select(a => $"SPIREHELPER.arch.{c.Key}.{a.Id}")).ToList();
+    Same(25, wanted.Count, "archetype count");
+    foreach (var lang in TestLoc.Languages())
+    {
+        var table = TestLoc.Load(lang);
+        foreach (var key in wanted) Check(table.ContainsKey(key), $"{lang}: no archetype name {key}");
+    }
+}
+
+
 TestSmoke();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
@@ -342,6 +407,41 @@ TestArch_RecommendTexts();
 TestArch_PriorityNeedsMin();
 TestArch_Relic();
 TestArch_RealFile();
+TestLoc_English();
+TestLoc_SameKeysInAllLanguages();
+TestLoc_KeysUsedByCodeExist();
+TestLoc_ArchetypeNames();
 Console.WriteLine("ALL PASSED");
 
 record MapNode(string Name, MapRoom Room, params MapNode[] Next);
+
+static class TestLoc
+{
+    public static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new Exception("repo root not found");
+    }
+
+    static string LocDir() => Path.Combine(Root(), "SpireHelper", "SpireHelper", "localization");
+
+    public static List<string> Languages() =>
+        Directory.GetDirectories(LocDir()).Select(d => Path.GetFileName(d)!).OrderBy(n => n).ToList();
+
+    public static Dictionary<string, string> Load(string lang) =>
+        System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(LocDir(), lang, "settings_ui.json")))!;
+
+    public static HashSet<string> Placeholders(string text) =>
+        System.Text.RegularExpressions.Regex.Matches(text, "\\{(\\w+)\\}").Select(m => m.Groups[1].Value).ToHashSet();
+
+    static Tr From(string lang)
+    {
+        var eng = Load("eng");
+        var table = Load(lang);
+        return key => table.TryGetValue(key, out var v) ? v : eng[key]; // same fallback as the game: English per key
+    }
+
+    public static readonly Tr Rus = From("rus");
+    public static readonly Tr Eng = From("eng");
+}

@@ -38,7 +38,7 @@ public partial class DrawPilePanel : PanelContainer
     public void Refresh(IReadOnlyList<CardInfo> cards)
     {
         var visible = DrawPileSummary.Summarize(cards);
-        string signature = $"{cards.Count}|{_font}|{string.Join(";", visible)}";
+        string signature = $"{Loc.Language}|{cards.Count}|{_font}|{string.Join(";", visible)}";
         if (signature == _signature) return;
         _signature = signature;
 
@@ -48,9 +48,9 @@ public partial class DrawPilePanel : PanelContainer
             child.QueueFree();
         }
 
-        _box.AddChild(UiStyle.MakeLabel(18, UiStyle.Gold).WithText($"Добор {cards.Count}"));
+        _box.AddChild(UiStyle.MakeLabel(18, UiStyle.Gold).WithText(Loc.F("SPIREHELPER.ui.draw_pile_n", ("n", cards.Count))));
         if (visible.Count == 0)
-            _box.AddChild(UiStyle.MakeLabel(_font, UiStyle.Muted).WithText("Добор пуст"));
+            _box.AddChild(UiStyle.MakeLabel(_font, UiStyle.Muted).WithText(Loc.Get("SPIREHELPER.ui.draw_pile_empty")));
 
         DrawPileLine? previous = null;
         foreach (var line in visible)

@@ -26,7 +26,8 @@ public partial class CombatOverlay : Control
     private bool _failed;
 
     private readonly EndTurnGuard _guard = new();
-    private readonly Label _toast = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    // MakeLabel applies the game's locale font (CJK, Thai, Cyrillic) that a bare Label would lack.
+    private readonly Label _toast = UiStyle.MakeLabel(24, UiStyle.Cream);
     private double _toastUntil;
     private bool _canBackOut;
     private bool _dimmed;
@@ -62,10 +63,7 @@ public partial class CombatOverlay : Control
         AddChild(_hpPreview);
         AddChild(_enemyDamage);
         AddChild(_coop);
-        _toast.AddThemeFontSizeOverride("font_size", 24);
-        _toast.AddThemeConstantOverride("outline_size", 3);
-        _toast.AddThemeColorOverride("font_outline_color", UiStyle.Outline);
-        _toast.AddThemeColorOverride("font_color", UiStyle.Cream);
+        _toast.Visible = false;
         AddChild(_toast);
     }
 
@@ -102,10 +100,10 @@ public partial class CombatOverlay : Control
 
     private void OnEnergyChanged(int oldEnergy, int newEnergy)
     {
-        if (newEnergy > oldEnergy) OnGain($"+{newEnergy - oldEnergy} энергии");
+        if (newEnergy > oldEnergy) OnGain(Loc.F("SPIREHELPER.ui.energy_gain", ("n", newEnergy - oldEnergy)));
     }
 
-    private void OnCardAdded(CardModel card) => OnGain($"+ карта: {card.Title}");
+    private void OnCardAdded(CardModel card) => OnGain(Loc.F("SPIREHELPER.ui.card_gain", ("name", card.Title)));
 
     private void OnGain(string what)
     {
@@ -119,7 +117,7 @@ public partial class CombatOverlay : Control
             case GuardAction.UndoEndTurn:
                 RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(
                     new UndoEndPlayerTurnAction(Me, Me.PlayerCombatState!.TurnNumber));
-                ShowToast($"Ход отменён: {what}");
+                ShowToast(Loc.F("SPIREHELPER.ui.turn_undone", ("what", what)));
                 MainFile.Log($"UndoEndTurn: {what}");
                 break;
             case GuardAction.Lock:

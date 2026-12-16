@@ -36,15 +36,15 @@ public static class MapPaths
         return memo[node] = best.Add(PathCounts.Of(room(node)));
     }
 
-    /// <summary>"Элитки 3 · Костры 2 · Магазины 1 · ? 4 · Сундуки 1" without zero entries; null if all zero.</summary>
-    public static string? Format(PathCounts c)
+    /// <summary>"Elites 3 · Rest sites 2 · Shops 1 · ? 4 · Chests 1" (words from <paramref name="tr"/>) without zero entries; null if all zero.</summary>
+    public static string? Format(PathCounts c, Tr tr)
     {
         var parts = new List<string>();
-        if (c.Elite > 0) parts.Add($"Элитки {c.Elite}");
-        if (c.RestSite > 0) parts.Add($"Костры {c.RestSite}");
-        if (c.Shop > 0) parts.Add($"Магазины {c.Shop}");
-        if (c.Unknown > 0) parts.Add($"? {c.Unknown}");
-        if (c.Treasure > 0) parts.Add($"Сундуки {c.Treasure}");
+        if (c.Elite > 0) parts.Add(tr.F("SPIREHELPER.ui.map_elite", ("n", c.Elite)));
+        if (c.RestSite > 0) parts.Add(tr.F("SPIREHELPER.ui.map_rest", ("n", c.RestSite)));
+        if (c.Shop > 0) parts.Add(tr.F("SPIREHELPER.ui.map_shop", ("n", c.Shop)));
+        if (c.Unknown > 0) parts.Add(tr.F("SPIREHELPER.ui.map_unknown", ("n", c.Unknown)));
+        if (c.Treasure > 0) parts.Add(tr.F("SPIREHELPER.ui.map_treasure", ("n", c.Treasure)));
         return parts.Count == 0 ? null : string.Join(" · ", parts);
     }
 }

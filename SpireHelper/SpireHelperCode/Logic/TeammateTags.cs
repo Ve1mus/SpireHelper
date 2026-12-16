@@ -20,21 +20,22 @@ public record Tag(string Text, bool Muted);
 public static class TeammateTags
 {
     // Fixed display order.
-    private static readonly (CardEffect Effect, string Text)[] Order =
+    private static readonly (CardEffect Effect, string Key)[] Order =
     {
-        (CardEffect.Vulnerable, "Уязв."), (CardEffect.Weak, "Слаб."), (CardEffect.Strength, "Сила"),
-        (CardEffect.Block, "Броня"), (CardEffect.Energy, "Энергия"), (CardEffect.Cards, "Карты"),
+        (CardEffect.Vulnerable, "SPIREHELPER.ui.tag_vulnerable"), (CardEffect.Weak, "SPIREHELPER.ui.tag_weak"),
+        (CardEffect.Strength, "SPIREHELPER.ui.tag_strength"), (CardEffect.Block, "SPIREHELPER.ui.tag_block"),
+        (CardEffect.Energy, "SPIREHELPER.ui.tag_energy"), (CardEffect.Cards, "SPIREHELPER.ui.tag_cards"),
     };
 
     /// <summary>One tag per effect present in the hand; muted only when every card giving it costs more than <paramref name="energy"/>.</summary>
-    public static IReadOnlyList<Tag> Build(IEnumerable<TagCard> hand, int energy)
+    public static IReadOnlyList<Tag> Build(IEnumerable<TagCard> hand, int energy, Tr tr)
     {
         var cards = hand.ToList();
         var tags = new List<Tag>();
-        foreach (var (effect, text) in Order)
+        foreach (var (effect, key) in Order)
         {
             var giving = cards.Where(c => c.Effects.HasFlag(effect)).ToList();
-            if (giving.Count > 0) tags.Add(new Tag(text, giving.All(c => c.Cost > energy)));
+            if (giving.Count > 0) tags.Add(new Tag(tr(key), giving.All(c => c.Cost > energy)));
         }
         return tags;
     }
