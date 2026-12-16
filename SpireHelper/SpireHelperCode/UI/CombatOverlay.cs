@@ -21,6 +21,7 @@ public partial class CombatOverlay : Control
     private readonly DrawPilePanel _drawPile = new();
     private readonly HpPreviewLabel _hpPreview = new();
     private readonly EnemyDamageLabels _enemyDamage = new();
+    private readonly PlayCountBadges _badges = new();
     private readonly Coop.CoopView _coop = new();
     private double _sinceRefresh = RefreshSeconds;
     private bool _failed;
@@ -62,6 +63,7 @@ public partial class CombatOverlay : Control
         AddChild(_drawPile);
         AddChild(_hpPreview);
         AddChild(_enemyDamage);
+        AddChild(_badges);
         AddChild(_coop);
         _toast.Visible = false;
         AddChild(_toast);
@@ -173,18 +175,22 @@ public partial class CombatOverlay : Control
             bool myTurn = Me.PlayerCombatState?.Phase == PlayerTurnPhase.Play;
             bool showEnemy = SpireHelperConfig.ShowEnemyDamage && myTurn;
             bool showHp = SpireHelperConfig.ShowHpPreview && myTurn;
-            bool showPile = SpireHelperConfig.ShowDrawPile && CombatManager.Instance.IsInProgress && !CombatManager.Instance.IsEnding;
+            bool inCombat = CombatManager.Instance.IsInProgress && !CombatManager.Instance.IsEnding;
+            bool showPile = SpireHelperConfig.ShowDrawPile && inCombat;
+            bool showBadges = SpireHelperConfig.ShowCardPlayCount && inCombat;
             var pileButton = DrawPileButton;
             _drawPile.Visible = showPile && pileButton != null && IsInstanceValid(pileButton);
             _hpPreview.Visible = showHp;
             _enemyDamage.Visible = showEnemy;
             if (!showEnemy) _enemyDamage.Clear();
+            if (!showBadges) _badges.Clear();
 
             _sinceRefresh += delta;
             if (_sinceRefresh >= RefreshSeconds)
             {
                 _sinceRefresh = 0;
                 if (_drawPile.Visible) _drawPile.Refresh(CombatReader.DrawPile(Me));
+                if (showBadges) _badges.Refresh(State);
                 if (showEnemy) _enemyDamage.Refresh(CombatReader.EnemyDamage(State, Me));
                 if (showHp)
                     _hpPreview.Refresh(CombatReader.Damage(State, Me), Me.Creature.Block, Me.Creature.CurrentHp,
@@ -193,6 +199,7 @@ public partial class CombatOverlay : Control
             if (_drawPile.Visible) _drawPile.Reposition(this, EnergyAnchor ?? pileButton!);
             if (showHp) _hpPreview.Reposition(this, Me.Creature);
             if (showEnemy) _enemyDamage.Reposition();
+            if (showBadges) _badges.Reposition();
             _coop.Update(delta, State, SpireHelperConfig.ShowTeammateTags, SpireHelperConfig.ShowTeammateHand);
         }
         catch (Exception e)

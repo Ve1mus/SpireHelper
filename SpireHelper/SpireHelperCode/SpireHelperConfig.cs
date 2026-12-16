@@ -19,4 +19,7 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowRecommendations { get; set; } = true;
     public static bool ShowTeammateHand { get; set; } = true;
     public static bool ShowTeammateTags { get; set; } = true;
+    public static bool ShowCardPlayCount { get; set; } = true;
+    public static bool ShowShopRemovePrice { get; set; } = true;
+    public static bool ShowPotionChance { get; set; } = true;
 }
