@@ -10,4 +10,4 @@
 
 Обновление: поднять `version` в `SpireHelper/SpireHelper.json`, вписать `changeNote` в `workshop.json`, повторить шаги 1 и 3.
 
-`dependencies` — id BaseLib в Мастерской (3737335127). Правила MegaCrit для модов: https://megacrit.com/sts2-mod-rules/
+`dependencies` — id BaseLib в Мастерской (3737335127, числом, без кавычек). Правила MegaCrit для модов: https://megacrit.com/sts2-mod-rules/

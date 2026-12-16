@@ -31,7 +31,9 @@
 
 ## Установка
 
-Нужен мод [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10 или новее (для меню настроек).
+**Мастерская Steam:** подпишись на [SpireHelper](https://steamcommunity.com/sharedfiles/filedetails/?id=3856939947) — Steam сам поставит и BaseLib. Работает и на Windows, и на macOS.
+
+**Вручную:** нужен мод [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10 или новее (для меню настроек).
 
 1. Скачай `SpireHelper` (папку с `SpireHelper.dll`, `SpireHelper.json`, `SpireHelper.pck`) и BaseLib.
 2. Положи обе папки в `mods` рядом с игрой:
