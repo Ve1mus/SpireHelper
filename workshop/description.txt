@@ -1,0 +1,67 @@
+[b]A helper mod for solo and co-op runs. It only shows information and never changes how the game plays. In co-op, only the player who installed it needs it.[/b]
+
+[b]Requires BaseLib[/b] (settings menu). [i]The mod's in-game text is in Russian.[/i]
+
+[h2]Combat[/h2]
+[list]
+[*]Above each enemy: how much it will deal to you this turn ([b]−15[/b], or [b]?[/b] for hidden intents).
+[*]Above your character: HP forecast — [b]88 (−3)[/b] or [b]88 (85)[/b]. Counts block, poison, burns and other end-of-turn cards, and self-damage. Warns when the turn is lethal.
+[*]Draw pile contents above the energy orb, grouped by cost (contents, not draw order).
+[*]Co-op end-turn guard: if a teammate gives you energy or a card after you ended your turn, the end turn is cancelled; otherwise the button is locked for a second so you don't misclick.
+[/list]
+
+[h2]Deck[/h2]
+[list]
+[*]Hold [b]C[/b] for a deck breakdown by type and cost.
+[*]Card and relic rewards get a build hint based on the archetype your deck is heading for.
+[/list]
+
+[h2]Co-op[/h2]
+[list]
+[*]Hover a teammate to see their hand and energy.
+[*]Tags above teammates for useful cards in their hand: Vulnerable, Weak, Strength, Block, Energy, Draw.
+[/list]
+
+[h2]Map[/h2]
+[list]
+[*]Hover a node to see the most elites, rest sites, shops, unknown rooms and chests on one path from it to the boss.
+[/list]
+
+Every feature can be turned off in the mod configuration menu. With "shared saves" on, the game keeps using your normal saves instead of the separate modded save folder, as long as no loaded mod affects gameplay.
+
+Source code (MIT): https://github.com/Ve1mus/SpireHelper
+
+[hr][/hr]
+
+[b]Мод-подсказчик для соло и кооп-игры. Только показывает информацию, ход игры не меняет. В коопе нужен только тому, кто его поставил.[/b]
+
+[b]Нужен BaseLib[/b] (меню настроек).
+
+[h2]Бой[/h2]
+[list]
+[*]Над каждым врагом — сколько он нанесёт тебе этим ходом ([b]−15[/b], [b]?[/b] если намерение скрыто).
+[*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b]. Учитывает броню, яд, ожоги и другие карты в руке, самоурон. Предупреждает о смертельном ходе.
+[*]Над энергией — состав стопки добора по стоимости (состав, а не порядок).
+[*]Защита конца хода в коопе: если после конца хода друг дал энергию или карту — конец хода отменяется; иначе кнопка на секунду блокируется от случайного нажатия.
+[/list]
+
+[h2]Колода[/h2]
+[list]
+[*]Держи [b]C[/b] — разбивка колоды по типам и стоимости.
+[*]На наградах — подсказка к картам и реликвиям по сборке, к которой идёт твоя колода.
+[/list]
+
+[h2]Кооп[/h2]
+[list]
+[*]Навёл на союзника — видишь его руку и энергию.
+[*]Над союзником — полезные карты в его руке: Уязвимость, Слабость, Сила, Броня, Энергия, Добор.
+[/list]
+
+[h2]Карта[/h2]
+[list]
+[*]Навёл на точку — максимум элиток, костров, магазинов, неизвестных комнат и сундуков на одном пути до босса.
+[/list]
+
+Каждую функцию можно выключить в «Конфигурации модов». С «общими сохранениями» игра пишет в обычные сохранения, а не в отдельную папку для модов, если ни один загруженный мод не меняет геймплей.
+
+Исходный код (MIT): https://github.com/Ve1mus/SpireHelper
