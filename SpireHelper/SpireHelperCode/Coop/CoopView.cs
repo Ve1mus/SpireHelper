@@ -102,7 +102,7 @@ public partial class CoopView : Control
 
     private void RefreshTags(Player p)
     {
-        var tags = TeammateTags.Build(Hand(p).Select(c => new TagCard(c.Effects, c.Cost)), p.PlayerCombatState!.Energy);
+        var tags = TeammateTags.Build(Hand(p).Select(c => new TagCard(c.Effects, c.Cost)), p.PlayerCombatState!.Energy, Loc.Tr);
         string signature = string.Join("|", tags.Select(t => t.Text + (t.Muted ? "~" : "")));
         if (_tagSignatures.GetValueOrDefault(p) == signature && _tags.ContainsKey(p)) return;
         _tagSignatures[p] = signature;
@@ -135,18 +135,18 @@ public partial class CoopView : Control
         var hand = Hand(p);
         int energy = p.PlayerCombatState!.Energy;
         string name = PlayerName(p);
-        string signature = $"{p.NetId}|{name}|{energy}|{string.Join(";", hand.Select(c => $"{c.Title}/{c.Cost}"))}";
+        string signature = $"{Loc.Language}|{p.NetId}|{name}|{energy}|{string.Join(";", hand.Select(c => $"{c.Title}/{c.Cost}"))}";
         if (signature == _panelSignature) return;
         _panelSignature = signature;
         foreach (var child in _panelBox.GetChildren()) { _panelBox.RemoveChild(child); child.QueueFree(); }
 
         var header = UiStyle.MakeLabel(TagFont, UiStyle.Gold);
-        header.Text = $"{name} · энергия {energy}";
+        header.Text = Loc.F("SPIREHELPER.ui.coop_header", ("name", name), ("n", energy));
         _panelBox.AddChild(header);
         if (hand.Count == 0)
         {
             var empty = UiStyle.MakeLabel(HandFont, UiStyle.Muted);
-            empty.Text = "Рука пуста";
+            empty.Text = Loc.Get("SPIREHELPER.ui.coop_hand_empty");
             _panelBox.AddChild(empty);
         }
         foreach (var card in hand)

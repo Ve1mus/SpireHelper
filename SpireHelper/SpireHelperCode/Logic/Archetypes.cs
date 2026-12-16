@@ -12,7 +12,6 @@ public class PriorityRule
 public class Archetype
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";
-    [JsonPropertyName("name")] public string Name { get; set; } = "";
     /// <summary>Card id (ModelId.Entry) to role: "core" or "support".</summary>
     [JsonPropertyName("cards")] public Dictionary<string, string> Cards { get; set; } = new();
     [JsonPropertyName("priority")] public List<PriorityRule> Priority { get; set; } = new();
@@ -37,13 +36,17 @@ public class Archetypes
 {
     private const int PathThreshold = 4;
 
+    private readonly Tr _tr;
+    private readonly string _character;
     private readonly IReadOnlyList<Archetype> _list;
     private readonly int[] _count; // deck cards in each archetype's `cards` (priority-only cards do not count)
     private readonly Archetype? _path;
     private readonly int _pathIndex = -1;
 
-    public Archetypes(ArchetypeData data, string character, IEnumerable<string> deck)
+    public Archetypes(ArchetypeData data, string character, IEnumerable<string> deck, Tr tr)
     {
+        _tr = tr;
+        _character = character;
         _list = data.Characters.GetValueOrDefault(character) ?? new List<Archetype>();
         var cards = deck.ToList();
         _count = new int[_list.Count];
@@ -65,6 +68,9 @@ public class Archetypes
 
     public Archetype? Path => _path;
 
+    /// <summary>Display name: key SPIREHELPER.arch.&lt;CHARACTER&gt;.&lt;archetype id&gt; (names are not stored in archetypes.json).</summary>
+    public string NameOf(Archetype a) => _tr($"SPIREHELPER.arch.{_character}.{a.Id}");
+
     public Recommendation? Recommend(string card)
     {
         // Priority: a rule fired by the deck lists this card. The archetype with most deck cards wins.
@@ -72,22 +78,22 @@ public class Archetypes
         for (int i = 0; i < _list.Count; i++)
             if (_list[i].Priority.Any(r => _count[i] >= r.Min && r.Cards.Contains(card)) && (priority < 0 || _count[i] > _count[priority]))
                 priority = i;
-        if (priority >= 0) return new Recommendation(2, $"★★ {_list[priority].Name} — приоритет", RecColor.Gold);
+        if (priority >= 0) return new Recommendation(2, _tr.F("SPIREHELPER.ui.rec_priority", ("name", NameOf(_list[priority]))), RecColor.Gold);
 
         if (_path != null && _path.Cards.ContainsKey(card))
-            return new Recommendation(1, $"★ {_path.Name} · у тебя {_count[_pathIndex]}", RecColor.Gold);
+            return new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_path", ("name", NameOf(_path)), ("n", _count[_pathIndex])), RecColor.Gold);
 
         int other = -1;
         for (int i = 0; i < _list.Count; i++)
             if (_list[i].Cards.ContainsKey(card) && (other < 0 || _count[i] > _count[other])) other = i;
         if (other < 0) return null;
         return _path == null
-            ? new Recommendation(0, _count[other] > 0 ? $"{_list[other].Name} · у тебя {_count[other]}" : _list[other].Name, RecColor.Cream)
-            : new Recommendation(0, $"мимо сборки ({_list[other].Name})", RecColor.Muted);
+            ? new Recommendation(0, _count[other] > 0 ? _tr.F("SPIREHELPER.ui.rec_other", ("name", NameOf(_list[other])), ("n", _count[other])) : NameOf(_list[other]), RecColor.Cream)
+            : new Recommendation(0, _tr.F("SPIREHELPER.ui.rec_off_path", ("name", NameOf(_list[other]))), RecColor.Muted);
     }
 
     public Recommendation? RecommendRelic(string relic) =>
         _path != null && _path.Relics.Contains(relic)
-            ? new Recommendation(1, $"★ усиливает {_path.Name}", RecColor.Gold)
+            ? new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_relic", ("name", NameOf(_path))), RecColor.Gold)
             : null;
 }

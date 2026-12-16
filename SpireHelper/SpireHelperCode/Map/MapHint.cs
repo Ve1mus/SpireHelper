@@ -31,7 +31,7 @@ public static class MapHint
     {
         Hide(node);
         if (!SpireHelperConfig.ShowMapHint || node.Point == null) return;
-        var text = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()));
+        var text = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()), Loc.Tr);
         if (text == null) return;
 
         var label = UiStyle.MakeLabel(20, UiStyle.Cream);

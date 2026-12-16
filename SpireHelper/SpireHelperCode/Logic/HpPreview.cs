@@ -10,7 +10,7 @@ public record HpPreviewText(string Hp, string Bracket, BracketColor Color, strin
 
 public static class HpPreview
 {
-    public static HpPreviewText Format(DamageEstimate e, int currentHp, bool showRemaining)
+    public static HpPreviewText Format(DamageEstimate e, int currentHp, bool showRemaining, Tr tr)
     {
         bool lethal = e.Severity == DamageSeverity.Lethal || e.DoomLethal;
         string inner;
@@ -23,8 +23,8 @@ public static class HpPreview
             : e.HasUnknown ? BracketColor.Unknown
             : e.HpLoss == 0 ? BracketColor.Safe
             : BracketColor.Loss;
-        string? warning = e.Severity == DamageSeverity.Lethal ? "СМЕРТЬ"
-            : e.DoomLethal ? "СМЕРТЬ (Рок)"
+        string? warning = e.Severity == DamageSeverity.Lethal ? tr("SPIREHELPER.ui.hp_death")
+            : e.DoomLethal ? tr("SPIREHELPER.ui.hp_death_doom")
             : null;
         return new HpPreviewText(currentHp.ToString(), $"({inner})", color, warning);
     }

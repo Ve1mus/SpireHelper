@@ -99,8 +99,8 @@ public partial class DeckPanel : CanvasLayer
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         box.AddThemeConstantOverride("separation", 10);
 
-        box.AddChild(Text($"Колода {s.Total}", 26, UiStyle.Gold, HorizontalAlignment.Center));
-        box.AddChild(Text($"Атаки {s.Attacks} · Навыки {s.Skills} · Силы {s.Powers} · Прочее {s.Other}", 22, UiStyle.Cream, HorizontalAlignment.Center));
+        box.AddChild(Text(Loc.F("SPIREHELPER.ui.deck_total", ("n", s.Total)), 26, UiStyle.Gold, HorizontalAlignment.Center));
+        box.AddChild(Text(Loc.F("SPIREHELPER.ui.deck_types", ("attacks", s.Attacks), ("skills", s.Skills), ("powers", s.Powers), ("other", s.Other)), 22, UiStyle.Cream, HorizontalAlignment.Center));
 
         var bars = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         bars.AddThemeConstantOverride("separation", 18);

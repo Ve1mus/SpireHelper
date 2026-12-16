@@ -23,7 +23,7 @@ public static class ArchetypeStore
         try
         {
             var me = LocalContext.GetMe((IPlayerCollection?)RunManager.Instance.DebugOnlyGetState());
-            return me == null ? null : new Archetypes(data, me.Character.Id.Entry, me.Deck.Cards.Select(c => c.Id.Entry));
+            return me == null ? null : new Archetypes(data, me.Character.Id.Entry, me.Deck.Cards.Select(c => c.Id.Entry), Loc.Tr);
         }
         catch (Exception e)
         {
