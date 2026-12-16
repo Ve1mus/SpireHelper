@@ -1,30 +1,64 @@
 # SpireHelper
 
-Мод-подсказчик для Slay the Spire 2 (соло и кооп).
+**English** · [Русский](README.ru.md)
 
-План по этапам:
-1. **Бой** — стопка добора на экране, входящий урон против брони, защита кнопки «Завершить ход».
-2. **Колода** — разбивка по стоимости и типам, рекомендации карт и реликвий по архетипам.
-3. **Кооп** — бафы/дебафы в руке союзника, рука союзника по наведению, синхронизация модов.
-4. **Карта** — подсказка по путям (элитки, костры, магазины).
+A helper mod for Slay the Spire 2, solo and co-op. It only shows information and never changes how the game plays. In co-op, only the player who installed it needs it.
 
-Дизайн: [docs/superpowers/specs](docs/superpowers/specs).
+## Features
 
-## Установка и сборка
+**Combat**
+- Above each enemy: how much it will deal to you this turn, e.g. `−15`, or `?` when the intent is hidden.
+- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `СМЕРТЬ` ("death") when the turn is lethal.
+- On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
+- End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
 
-Требования: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) и Godot 4.5.1 .NET (mono). Путь к Godot задан в `SpireHelper/Directory.Build.props` (`GodotPath`, по умолчанию `$(HOME)/Applications/Godot_mono_4.5.1.app/Contents/MacOS/Godot`).
+**Deck**
+- Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
+- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
+
+**Co-op**
+- Hover a teammate to see their hand and energy.
+- Above each teammate: the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw.
+
+**Map**
+- Hover a map node to see the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
+
+**Other**
+- Every feature can be turned off in the mod configuration menu.
+- Shared saves: when none of the loaded mods affect gameplay, the game keeps using your normal saves instead of a separate modded save folder.
+
+The mod's in-game text is in Russian.
+
+## Install
+
+Requires [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10 or newer (for the settings menu).
+
+1. Download the `SpireHelper` folder (`SpireHelper.dll`, `SpireHelper.json`, `SpireHelper.pck`) and BaseLib.
+2. Put both folders into the `mods` folder next to the game:
+   - macOS: `~/Library/Application Support/Steam/steamapps/common/Slay the Spire 2/SlayTheSpire2.app/Contents/MacOS/mods/`
+   - Windows: `<Steam>/steamapps/common/Slay the Spire 2/mods/`
+3. Start the game and check that both mods are enabled in the mod configuration menu.
+
+## Build from source
+
+Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) and Godot 4.5.1 .NET (mono). The Godot path is set in `SpireHelper/Directory.Build.props` (`GodotPath`).
 
 ```sh
 dotnet publish SpireHelper/SpireHelper.csproj
 ```
 
-Команда собирает `SpireHelper.dll`, `SpireHelper.json` и `SpireHelper.pck` и кладёт их в папку `mods/SpireHelper` рядом с игрой:
+This builds the mod and copies it into the game's `mods/SpireHelper` folder. If the game is installed elsewhere, add `-p:Sts2Path="<game folder>"`.
 
-- macOS: `~/Library/Application Support/Steam/steamapps/common/Slay the Spire 2/SlayTheSpire2.app/Contents/MacOS/mods/`
-- Windows: `<Steam>/steamapps/common/Slay the Spire 2/mods/`
+Logic tests (no game needed):
 
-Если игра установлена в другом месте, передайте `-p:Sts2Path="<путь к папке игры>"`.
+```sh
+dotnet run --project tests/SpireHelper.Tests
+```
 
-Мод помечен `affects_gameplay: false`, поэтому в коопе он нужен только тому, кто его поставил. Для меню настроек нужен мод [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.10+ (ставится отдельно, остальным игрокам в коопе он не нужен). Переключатели функций и «общие сохранения с обычной игрой» — в настройках модов.
+Design notes (in Russian): [docs/superpowers/specs](docs/superpowers/specs).
 
-Тест логики (без игры): `dotnet run --project tests/SpireHelper.Tests`.
+Publishing to the Steam Workshop: [workshop/README.md](workshop/README.md) (in Russian).
+
+## License
+
+[MIT](LICENSE).

@@ -8,3 +8,6 @@ obj/
 .claude/
 *.uid
 *.import
+workshop/build/
+workshop/content/
+workshop/mod-uploader.log
