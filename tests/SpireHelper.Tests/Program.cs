@@ -341,7 +341,24 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(64, eng.Count, "key count");
+    Same(69, eng.Count, "key count");
+}
+
+static void TestPlayCount_Badge()
+{
+    Check(PlayCount.Badge(0) == null, "badge: 0");
+    Check(PlayCount.Badge(1) == null, "badge: 1");
+    Same("x2", PlayCount.Badge(2), "badge: 2");
+    Same("x4", PlayCount.Badge(4), "badge: 4");
+}
+
+static void TestPotionOdds_Percent()
+{
+    Same(40, PotionOdds.Percent(0.4f, false, false), "potion: base");
+    Same(53, PotionOdds.Percent(0.4f, true, false), "potion: elite 52.5 rounds away from zero");
+    Same(100, PotionOdds.Percent(0.95f, true, false), "potion: clamp high");
+    Same(0, PotionOdds.Percent(-0.1f, false, false), "potion: clamp low");
+    Same(100, PotionOdds.Percent(0.3f, false, true), "potion: forced");
 }
 
 // Every literal SPIREHELPER key written in the code (UI, Logic) exists.
@@ -350,7 +367,7 @@ static void TestLoc_KeysUsedByCodeExist()
     var eng = TestLoc.Load("eng");
     var code = Path.Combine(TestLoc.Root(), "SpireHelper", "SpireHelperCode");
     var used = Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories)
-        .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"(SPIREHELPER\\.(?:ui|mod_title)[A-Za-z_.]*)\"").Select(m => m.Groups[1].Value))
+        .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"(SPIREHELPER\\.(?:ui|map|mod_title)[A-Za-z_.]*)\"").Select(m => m.Groups[1].Value))
         .ToHashSet();
     Check(used.Count >= 25, "found keys in code: " + used.Count);
     foreach (var key in used) Check(eng.ContainsKey(key), $"key used in code is missing from eng: {key}");
@@ -407,6 +424,8 @@ TestArch_RecommendTexts();
 TestArch_PriorityNeedsMin();
 TestArch_Relic();
 TestArch_RealFile();
+TestPlayCount_Badge();
+TestPotionOdds_Percent();
 TestLoc_English();
 TestLoc_SameKeysInAllLanguages();
 TestLoc_KeysUsedByCodeExist();

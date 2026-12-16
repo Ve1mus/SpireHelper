@@ -7,6 +7,7 @@
 [*]Above each enemy: how much it will deal to you this turn ([b]−15[/b], or [b]?[/b] for hidden intents).
 [*]Above your character: HP forecast — [b]88 (−3)[/b] or [b]88 (85)[/b]. Counts block, poison, burns and other end-of-turn cards, and self-damage. Warns when the turn is lethal.
 [*]Draw pile contents above the energy orb, grouped by cost (contents, not draw order).
+[*]A gold [b]x2[/b] / [b]x3[/b] badge above hand cards that will be played more than once.
 [*]Co-op end-turn guard: if a teammate gives you energy or a card after you ended your turn, the end turn is cancelled; otherwise the button is locked for a second so you don't misclick.
 [/list]
 
@@ -25,9 +26,12 @@
 [h2]Map[/h2]
 [list]
 [*]Hover a node to see the most elites, rest sites, shops, unknown rooms and chests on one path from it to the boss.
+[*]On a shop node: the card removal price. On a fight or elite node: the potion reward chance.
 [/list]
 
 Every feature can be turned off in the mod configuration menu. With "shared saves" on, the game keeps using your normal saves instead of the separate modded save folder, as long as no loaded mod affects gameplay.
+
+Works alongside BetterSpire2: both show an HP forecast and an x2 badge, so turn one of them off in either mod.
 
 Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
@@ -42,6 +46,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [*]Над каждым врагом — сколько он нанесёт тебе этим ходом ([b]−15[/b], [b]?[/b] если намерение скрыто).
 [*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b]. Учитывает броню, яд, ожоги и другие карты в руке, самоурон. Предупреждает о смертельном ходе.
 [*]Над энергией — состав стопки добора по стоимости (состав, а не порядок).
+[*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами в руке, которые сыграют больше одного раза.
 [*]Защита конца хода в коопе: если после конца хода друг дал энергию или карту — конец хода отменяется; иначе кнопка на секунду блокируется от случайного нажатия.
 [/list]
 
@@ -60,8 +65,11 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Карта[/h2]
 [list]
 [*]Навёл на точку — максимум элиток, костров, магазинов, неизвестных комнат и сундуков на одном пути до босса.
+[*]На точке магазина — цена удаления карты. На точке боя или элитки — шанс зелья.
 [/list]
 
 Каждую функцию можно выключить в «Конфигурации модов». С «общими сохранениями» игра пишет в обычные сохранения, а не в отдельную папку для модов, если ни один загруженный мод не меняет геймплей.
+
+Совместим с BetterSpire2: прогноз здоровья и значок x2 есть в обоих модах, выключи их в одном из них.
 
 Исходный код (MIT): https://github.com/Ve1mus/SpireHelper

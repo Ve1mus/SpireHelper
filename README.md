@@ -10,6 +10,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Above each enemy: how much it will deal to you this turn, e.g. `−15`, or `?` when the intent is hidden.
 - Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
+- Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
 - End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
 
 **Deck**
@@ -22,9 +23,12 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Map**
 - Hover a map node to see the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
+- On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
+- On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`.
 
 **Other**
 - Every feature can be turned off in the mod configuration menu.
+- Works alongside BetterSpire2. Both show an HP forecast and an `x2` badge, so turn one of them off in either mod to avoid duplicates.
 - Shared saves: when none of the loaded mods affect gameplay, the game keeps using your normal saves instead of a separate modded save folder.
 
 **Languages.** The mod's text follows the game language and is translated into all 16 languages the game offers: English, Russian, German, French, Italian, Polish, Turkish, Spanish (Spain), Spanish (Latin America), Portuguese (Brazil), Japanese, Korean, Simplified and Traditional Chinese, Indonesian and Thai. Anything missing falls back to English. Texts live in `SpireHelper/SpireHelper/localization/<lang>/settings_ui.json` (the game merges a mod's file into its own `settings_ui` table; keys start with `SPIREHELPER`). To fix or add a translation, edit that file and keep the same keys and `{placeholders}` as `eng`; the tests check it.
