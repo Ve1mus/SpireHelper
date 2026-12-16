@@ -1,6 +1,6 @@
 [b]A helper mod for solo and co-op runs. It only shows information and never changes how the game plays. In co-op, only the player who installed it needs it.[/b]
 
-[b]Requires BaseLib[/b] (settings menu). [i]The mod's in-game text is in Russian.[/i]
+[b]Requires BaseLib[/b] (settings menu). [i]Available in all 16 game languages (English, Russian, German, French, Italian, Polish, Turkish, Spanish, Latin American Spanish, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Indonesian, Thai); the text follows the game language.[/i]
 
 [h2]Combat[/h2]
 [list]
@@ -35,7 +35,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
 [b]Мод-подсказчик для соло и кооп-игры. Только показывает информацию, ход игры не меняет. В коопе нужен только тому, кто его поставил.[/b]
 
-[b]Нужен BaseLib[/b] (меню настроек).
+[b]Нужен BaseLib[/b] (меню настроек). [i]Мод переведён на все 16 языков игры, текст следует языку игры.[/i]
 
 [h2]Бой[/h2]
 [list]

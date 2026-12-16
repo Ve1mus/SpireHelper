@@ -8,7 +8,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Combat**
 - Above each enemy: how much it will deal to you this turn, e.g. `−15`, or `?` when the intent is hidden.
-- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `СМЕРТЬ` ("death") when the turn is lethal.
+- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
 - End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
 
@@ -27,7 +27,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Every feature can be turned off in the mod configuration menu.
 - Shared saves: when none of the loaded mods affect gameplay, the game keeps using your normal saves instead of a separate modded save folder.
 
-The mod's in-game text is in Russian.
+**Languages.** The mod's text follows the game language and is translated into all 16 languages the game offers: English, Russian, German, French, Italian, Polish, Turkish, Spanish (Spain), Spanish (Latin America), Portuguese (Brazil), Japanese, Korean, Simplified and Traditional Chinese, Indonesian and Thai. Anything missing falls back to English. Texts live in `SpireHelper/SpireHelper/localization/<lang>/settings_ui.json` (the game merges a mod's file into its own `settings_ui` table; keys start with `SPIREHELPER`). To fix or add a translation, edit that file and keep the same keys and `{placeholders}` as `eng`; the tests check it.
 
 ## Install
 
