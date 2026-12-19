@@ -7,12 +7,13 @@ namespace SpireHelper.SpireHelperCode.Rewards;
 
 /// <summary>
 /// One line under each offered card on the card reward screen. RefreshOptions runs from _Ready and on re-rolls,
-/// and creates a fresh NGridCardHolder per card (old ones are only queued for deletion), so labels are added to the new holders.
+/// and takes an NGridCardHolder per card from the game's node pool. Pooled holders are reused by other screens
+/// (deck view, card grids), so the label is removed when a holder goes back to the pool.
 /// </summary>
 [HarmonyPatch(typeof(NCardRewardSelectionScreen), nameof(NCardRewardSelectionScreen.RefreshOptions))]
 public static class CardRewardHints
 {
-    private const string NodeName = "SpireHelperCardHint";
+    internal const string NodeName = "SpireHelperCardHint";
     private const float HalfCardHeight = 211; // NCard.defaultSize.Y / 2; the holder origin is the card centre
 
     public static void Postfix(NCardRewardSelectionScreen __instance)
@@ -23,7 +24,7 @@ public static class CardRewardHints
         if (row == null) return;
         foreach (var holder in row.GetChildren().OfType<NGridCardHolder>().Where(h => !h.IsQueuedForDeletion()))
         {
-            holder.GetNodeOrNull(NodeName)?.QueueFree();
+            ArchetypeStore.RemoveLabel(holder, NodeName);
             var card = holder.CardModel;
             // The holder is scaled by 0.8, so 22 px reads as about 18 px.
             var label = card == null ? null : ArchetypeStore.MakeLabel(archetypes.Recommend(card.Id.Entry), 22);
@@ -33,4 +34,10 @@ public static class CardRewardHints
             holder.AddChild(label);
         }
     }
+}
+
+[HarmonyPatch(typeof(NGridCardHolder), nameof(NGridCardHolder.OnFreedToPool))]
+public static class CardHintPoolPatch
+{
+    public static void Postfix(NGridCardHolder __instance) => ArchetypeStore.RemoveLabel(__instance, CardRewardHints.NodeName);
 }

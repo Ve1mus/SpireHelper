@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Nodes.Rewards;
@@ -10,6 +11,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens;
 using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
 using MegaCrit.Sts2.Core.Nodes.Screens.TreasureRoomRelic;
 using MegaCrit.Sts2.Core.Rewards;
+using SpireHelper.SpireHelperCode.UI;
 
 namespace SpireHelper.SpireHelperCode.Rewards;
 
@@ -49,7 +51,7 @@ public static class RelicHint
         owner.AddChild(label);
     }
 
-    public static void Hide(Control owner) => owner.GetNodeOrNull(NodeName)?.QueueFree();
+    public static void Hide(Control owner) => ArchetypeStore.RemoveLabel(owner, NodeName);
 
     private static RelicModel? OfferedRelic(Control owner) => owner switch
     {
@@ -64,5 +66,26 @@ public static class RelicHint
     {
         for (var p = node.GetParent(); p != null; p = p.GetParent()) if (p is T) return true;
         return false;
+    }
+}
+
+/// <summary>
+/// Event options that grant a relic (the Ancients' three choices, and other events built with EventOption.FromRelic):
+/// the hint goes on the option's title line, so it never covers the description. _Ready is the only place the game
+/// sets that text.
+/// </summary>
+[HarmonyPatch(typeof(NEventOptionButton), nameof(NEventOptionButton._Ready))]
+public static class EventRelicHintPatch
+{
+    public static void Postfix(NEventOptionButton __instance)
+    {
+        var relic = __instance.Option?.Relic;
+        if (relic == null) return;
+        var rec = ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry);
+        var text = __instance.GetNodeOrNull<RichTextLabel>("%Text");
+        if (rec == null || text == null) return;
+        var hint = $"   [color=#{UiStyle.Gold.ToHtml(false)}]{rec.Text}[/color]";
+        var lineEnd = text.Text.IndexOf('\n');
+        text.Text = lineEnd < 0 ? text.Text + hint : text.Text.Insert(lineEnd, hint);
     }
 }
