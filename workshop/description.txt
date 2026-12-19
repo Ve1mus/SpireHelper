@@ -14,7 +14,7 @@
 [h2]Deck[/h2]
 [list]
 [*]Hold [b]C[/b] for a deck breakdown by type and cost.
-[*]Card and relic rewards get a build hint based on the archetype your deck is heading for.
+[*]Card and relic rewards (and relic choices in events) get a build hint based on the archetype your deck is heading for.
 [/list]
 
 [h2]Co-op[/h2]
@@ -53,7 +53,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Колода[/h2]
 [list]
 [*]Держи [b]C[/b] — разбивка колоды по типам и стоимости.
-[*]На наградах — подсказка к картам и реликвиям по сборке, к которой идёт твоя колода.
+[*]На наградах — подсказка к картам и реликвиям (и к выбору реликвии на событиях) по сборке, к которой идёт твоя колода.
 [/list]
 
 [h2]Кооп[/h2]

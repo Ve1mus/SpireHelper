@@ -15,7 +15,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Deck**
 - Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
-- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
+- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
 
 **Co-op**
 - Hover a teammate to see their hand and energy.

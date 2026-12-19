@@ -47,6 +47,18 @@ public static class ArchetypeStore
         return label;
     }
 
+    /// <summary>
+    /// Detach before freeing: a label only queued for deletion keeps its name until the frame ends, so a new label added
+    /// in the same frame would be renamed by Godot and never found again.
+    /// </summary>
+    public static void RemoveLabel(Node owner, string name)
+    {
+        var old = owner.GetNodeOrNull(name);
+        if (old == null) return;
+        owner.RemoveChild(old);
+        old.QueueFree();
+    }
+
     private static ArchetypeData? Load()
     {
         if (_loaded) return _data;
