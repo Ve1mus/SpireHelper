@@ -19,22 +19,19 @@ static void TestTags()
     var none = Array.Empty<TagCard>();
     Check(TeammateTags.Build(none, 3, TestLoc.Rus).Count == 0, "tags: empty hand");
 
-    var all = new[]
-    {
-        new TagCard(CardEffect.Cards | CardEffect.Block, 1), new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0),
-        new TagCard(CardEffect.Energy, 0), new TagCard(CardEffect.Strength, 2), new TagCard(CardEffect.None, 5),
-    };
+    var all = new[] { new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0), new TagCard(CardEffect.None, 5) };
     var tags = TeammateTags.Build(all, 3, TestLoc.Rus);
-    Same("Уязв.,Слаб.,Сила,Броня,Энергия,Карты", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
-    Same("Vulnerable,Weak,Strength,Block,Energy,Cards", string.Join(",", tags.Select(t => t.Effect)), "tags: effects");
+    Same("Уязв.,Слаб.", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
+    Same("Vulnerable,Weak", string.Join(",", tags.Select(t => t.Effect)), "tags: effects");
     Check(tags.All(t => !t.Muted), "tags: all affordable");
+    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.None, 0) }, 3, TestLoc.Rus).Count == 0, "tags: no debuff card, no cloud");
 
     // Muted only when every card giving the tag is unaffordable.
-    var mixed = new[] { new TagCard(CardEffect.Block, 2), new TagCard(CardEffect.Block, 1), new TagCard(CardEffect.Cards, 3) };
+    var mixed = new[] { new TagCard(CardEffect.Vulnerable, 2), new TagCard(CardEffect.Vulnerable, 1), new TagCard(CardEffect.Weak, 3) };
     var m = TeammateTags.Build(mixed, 1, TestLoc.Rus);
-    Check(!m.Single(t => t.Text == "Броня").Muted, "tags: one affordable card keeps tag lit");
-    Check(m.Single(t => t.Text == "Карты").Muted, "tags: only unaffordable card mutes tag");
-    Check(TeammateTags.Build(mixed, 0, TestLoc.Rus).Single(t => t.Text == "Броня").Muted, "tags: both unaffordable mutes");
+    Check(!m.Single(t => t.Effect == CardEffect.Vulnerable).Muted, "tags: one affordable card keeps tag lit");
+    Check(m.Single(t => t.Effect == CardEffect.Weak).Muted, "tags: only unaffordable card mutes tag");
+    Check(TeammateTags.Build(mixed, 0, TestLoc.Rus).Single(t => t.Effect == CardEffect.Vulnerable).Muted, "tags: both unaffordable mutes");
 
     // X-cost (-1) is always affordable; cost equal to energy is affordable.
     Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0, TestLoc.Rus).Single().Muted, "tags: X cost");
@@ -344,8 +341,8 @@ static void TestLoc_English()
 {
     var en = TestLoc.Eng;
     Same("DEATH (Doom)", HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false, en).Warning, "en doom");
-    Same("Vuln.,Weak,Strength,Block,Energy,Cards", string.Join(",", TeammateTags.Build(new[]
-        { new TagCard(CardEffect.Vulnerable | CardEffect.Weak | CardEffect.Strength | CardEffect.Block | CardEffect.Energy | CardEffect.Cards, 0) }, 3, en).Select(t => t.Text)), "en tags");
+    Same("Vuln.,Weak", string.Join(",", TeammateTags.Build(new[]
+        { new TagCard(CardEffect.Vulnerable | CardEffect.Weak, 0) }, 3, en).Select(t => t.Text)), "en tags");
     var path = new Archetypes(TestData(), "SILENT", new[] { "DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP" }, en);
     Same("\u2605 Poison \u00b7 you have 3", path.Recommend("BOUNCING_FLASK")?.Text, "en path card");
     Same("\u2605\u2605 Poison \u2014 priority", path.Recommend("BLUR")?.Text, "en priority");
@@ -371,7 +368,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(86, eng.Count, "key count");
+    Same(83, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -442,7 +439,7 @@ static void TestLoc_KeysUsedByCodeExist()
     var used = Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories)
         .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"(SPIREHELPER\\.(?:ui|map|mod_title)[A-Za-z_.]*)\"").Select(m => m.Groups[1].Value))
         .ToHashSet();
-    Check(used.Count >= 25, "found keys in code: " + used.Count);
+    Check(used.Count >= 24, "found keys in code: " + used.Count);
     foreach (var key in used) Check(eng.ContainsKey(key), $"key used in code is missing from eng: {key}");
     // No Cyrillic string literals left in the code (comments are fine).
     foreach (var f in Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories))

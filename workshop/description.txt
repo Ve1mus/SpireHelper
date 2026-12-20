@@ -10,6 +10,7 @@
 [*]A gold [b]x2[/b] / [b]x3[/b] badge above hand cards that will be played more than once.
 [*]With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere.
 [*]Co-op end-turn guard: if a teammate gives you energy or a card after you ended your turn, the end turn is cancelled; otherwise the button is locked for a second so you don't misclick.
+[*]Hover an enemy's debuff, status or card-debuff intent to see which debuff or status card it will apply (Weak, Frail, Dazed, Slimed...), using the game's own tips.
 [/list]
 
 [h2]Deck[/h2]
@@ -24,7 +25,7 @@
 [h2]Co-op[/h2]
 [list]
 [*]Hover a teammate to see their hand, energy and gold.
-[*]Above each teammate, in a bubble: game icons for useful cards in their hand (Vulnerable, Weak, Strength, Block, Energy, Draw). An icon is dimmed when the card is unaffordable; hover it for the name.
+[*]A thought cloud above a teammate who holds a Vulnerable or Weak card, with the game's icon for that debuff. Dimmed when the card is unaffordable; hover it for the description.
 [*]Teammates' potions next to their name in the player list; hover one to see what it does.
 [/list]
 
@@ -56,6 +57,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами в руке, которые сыграют больше одного раза.
 [*]Когда остался один враг, атаку не нужно наводить: потяни карту вверх и отпусти где угодно.
 [*]Защита конца хода в коопе: если после конца хода друг дал энергию или карту — конец хода отменяется; иначе кнопка на секунду блокируется от случайного нажатия.
+[*]Наведи на намерение врага «дебаф», «статус» или «дебаф карт» — увидишь, какой дебаф или статусную карту он наложит (родные подсказки игры).
 [/list]
 
 [h2]Колода[/h2]
@@ -70,7 +72,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Кооп[/h2]
 [list]
 [*]Навёл на союзника — видишь его руку, энергию и золото.
-[*]Над союзником в пузыре — иконки полезных карт в его руке: Уязвимость, Слабость, Сила, Броня, Энергия, Добор. Иконка приглушена, если карту не хватает энергии разыграть; наведи, чтобы увидеть название.
+[*]Облако мыслей над союзником, у которого в руке карта с Уязвимостью или Слабостью, — с иконкой этого дебафа из игры. Приглушена, если карту не хватает энергии разыграть; наведи, чтобы увидеть описание.
 [*]Зелья союзника — рядом с его ником в списке игроков; наведи, чтобы увидеть, что делает зелье.
 [/list]
 
