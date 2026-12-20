@@ -16,7 +16,7 @@ using SpireHelper.SpireHelperCode.UI;
 namespace SpireHelper.SpireHelperCode.Rewards;
 
 /// <summary>
-/// "★ усиливает Яд" next to a relic you are offered. All offering screens (relic reward, chest, shop, boss relic choice)
+/// "★ усиливает Яд" next to a relic you are offered, and the build hint above a card for sale. All offering screens (relic reward, chest, shop, boss relic choice)
 /// show the relic's hover tip through NHoverTipSet.CreateAndShow / Remove with the holder as owner, so one pair of
 /// patches covers them and the hint lives exactly as long as the tip.
 /// </summary>
@@ -39,9 +39,12 @@ public static class RelicHint
     public static void Show(Control owner)
     {
         Hide(owner);
-        var relic = OfferedRelic(owner);
-        if (relic == null) return;
-        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry), 22);
+        // Shop cards show their tip through the same call, so they get the card hint here.
+        var shopCard = (owner as NMerchantCard)?.Entry is MerchantCardEntry { CreationResult.Card: var card } ? card : null;
+        var relic = shopCard == null ? OfferedRelic(owner) : null;
+        if (shopCard == null && relic == null) return;
+        var archetypes = ArchetypeStore.ForMe();
+        var label = ArchetypeStore.MakeLabel(shopCard != null ? archetypes?.Recommend(shopCard.Id.Entry) : archetypes?.RecommendRelic(relic!.Id.Entry), 22);
         if (label == null) return;
         label.Name = NodeName;
         // Reward rows stack vertically: put the hint to the right (the tip opens to the left). Relic icons: above.
@@ -49,6 +52,12 @@ public static class RelicHint
             ? new Vector2(owner.Size.X + 12, (owner.Size.Y - label.Size.Y) / 2)
             : new Vector2((owner.Size.X - label.Size.X) / 2, -label.Size.Y - 8);
         owner.AddChild(label);
+        // Shop cards: under the price, where nothing else is drawn.
+        if (shopCard != null && owner.GetNodeOrNull<Control>("%CostLabel") is { } cost)
+        {
+            var r = cost.GetGlobalRect();
+            label.GlobalPosition = new Vector2(r.GetCenter().X - label.Size.X / 2, r.End.Y + 2);
+        }
     }
 
     public static void Hide(Control owner) => ArchetypeStore.RemoveLabel(owner, NodeName);

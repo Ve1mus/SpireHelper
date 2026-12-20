@@ -42,6 +42,7 @@ public class Archetypes
     private readonly int[] _count; // deck cards in each archetype's `cards` (priority-only cards do not count)
     private readonly Archetype? _path;
     private readonly int _pathIndex = -1;
+    private readonly Dictionary<string, int> _inDeck;
 
     public Archetypes(ArchetypeData data, string character, IEnumerable<string> deck, Tr tr)
     {
@@ -49,6 +50,7 @@ public class Archetypes
         _character = character;
         _list = data.Characters.GetValueOrDefault(character) ?? new List<Archetype>();
         var cards = deck.ToList();
+        _inDeck = cards.GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
         _count = new int[_list.Count];
         var score = new int[_list.Count];
         for (int i = 0; i < _list.Count; i++)
@@ -67,6 +69,9 @@ public class Archetypes
     }
 
     public Archetype? Path => _path;
+
+    /// <summary>Copies of this card id already in the deck.</summary>
+    public int InDeck(string card) => _inDeck.GetValueOrDefault(card);
 
     /// <summary>Display name: key SPIREHELPER.arch.&lt;CHARACTER&gt;.&lt;archetype id&gt; (names are not stored in archetypes.json).</summary>
     public string NameOf(Archetype a) => _tr($"SPIREHELPER.arch.{_character}.{a.Id}");
@@ -90,6 +95,20 @@ public class Archetypes
         return _path == null
             ? new Recommendation(0, _count[other] > 0 ? _tr.F("SPIREHELPER.ui.rec_other", ("name", NameOf(_list[other])), ("n", _count[other])) : NameOf(_list[other]), RecColor.Cream)
             : new Recommendation(0, _tr.F("SPIREHELPER.ui.rec_off_path", ("name", NameOf(_list[other]))), RecColor.Muted);
+    }
+
+    /// <summary>
+    /// Up to <paramref name="max"/> cards to upgrade, best first: priority cards of the build, then core, then support.
+    /// The build is the deck's path, or without one the archetype with most deck cards. Cards outside it are skipped.
+    /// </summary>
+    public IReadOnlyList<string> UpgradePicks(IEnumerable<string> upgradable, int max = 3)
+    {
+        int target = _pathIndex;
+        if (target < 0 && _count.Length > 0 && _count.Max() > 0) target = Array.IndexOf(_count, _count.Max());
+        if (target < 0) return Array.Empty<string>();
+        var a = _list[target];
+        int Rank(string c) => a.Priority.Any(r => r.Cards.Contains(c)) ? 0 : a.Cards[c] == "core" ? 1 : 2;
+        return upgradable.Distinct().Where(a.Cards.ContainsKey).OrderBy(Rank).Take(max).ToList();
     }
 
     public Recommendation? RecommendRelic(string relic) =>

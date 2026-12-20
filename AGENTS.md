@@ -10,7 +10,7 @@ This matters for two reasons:
 - In co-op, only the players who want the hints need the mod. Nobody else has to install it.
 - `Patches/SharedSavesPatch.cs` keeps the player on their normal saves. It works only while no loaded mod affects gameplay.
 
-A feature that needs to write game state belongs in a different mod.
+Input shortcuts are fine when the action still goes through the game's own play path, for example `Patches/SingleEnemyTargetPatch.cs` (a lone enemy is the target without aiming). A feature that needs to write game state belongs in a different mod.
 
 ## Game API
 

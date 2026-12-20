@@ -2,11 +2,12 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
+using SpireHelper.SpireHelperCode.Logic;
 
 namespace SpireHelper.SpireHelperCode.Rewards;
 
 /// <summary>
-/// One line under each offered card on the card reward screen. RefreshOptions runs from _Ready and on re-rolls,
+/// The build hint and the number of copies already in the deck under each offered card on the card reward screen. RefreshOptions runs from _Ready and on re-rolls,
 /// and takes an NGridCardHolder per card from the game's node pool. Pooled holders are reused by other screens
 /// (deck view, card grids), so the label is removed when a holder goes back to the pool.
 /// </summary>
@@ -26,10 +27,19 @@ public static class CardRewardHints
         {
             ArchetypeStore.RemoveLabel(holder, NodeName);
             var card = holder.CardModel;
+            if (card == null) continue;
+            var rec = archetypes.Recommend(card.Id.Entry);
+            int copies = archetypes.InDeck(card.Id.Entry);
+            if (copies > 0)
+            {
+                var line = Loc.F("SPIREHELPER.ui.in_deck", ("n", copies));
+                rec = rec == null ? new Recommendation(0, line, RecColor.Muted) : rec with { Text = rec.Text + "\n" + line };
+            }
             // The holder is scaled by 0.8, so 22 px reads as about 18 px.
-            var label = card == null ? null : ArchetypeStore.MakeLabel(archetypes.Recommend(card.Id.Entry), 22);
+            var label = ArchetypeStore.MakeLabel(rec, 22);
             if (label == null) continue;
             label.Name = NodeName;
+            label.HorizontalAlignment = HorizontalAlignment.Center;
             label.Position = new Vector2(-label.Size.X / 2, HalfCardHeight + 10);
             holder.AddChild(label);
         }

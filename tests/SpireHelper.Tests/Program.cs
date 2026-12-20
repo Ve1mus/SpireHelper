@@ -292,6 +292,22 @@ static void TestArch_PriorityNeedsMin()
     Same("★★ Яд — приоритет", Silent("CATALYST", "BACKFLIP", "DEADLY_POISON").Recommend("BLUR")?.Text, "rule at min");
 }
 
+static void TestArch_InDeck()
+{
+    var a = new Archetypes(TestData(), "SILENT", new[] { "DEADLY_POISON", "DEADLY_POISON", "BACKFLIP" }, TestLoc.Rus);
+    Same(2, a.InDeck("DEADLY_POISON"), "in deck: two copies");
+    Same(0, a.InDeck("BLADE_DANCE"), "in deck: none");
+}
+
+static void TestArch_UpgradePicks()
+{
+    // Poison is the path (2+2+1). Priority card first, then core in deck order; shiv's BLADE_DANCE is off-build.
+    var a = Silent("DEADLY_POISON", "NOXIOUS_FUMES", "CATALYST");
+    var picks = a.UpgradePicks(new[] { "BLADE_DANCE", "BACKFLIP", "DEADLY_POISON", "CATALYST", "NOXIOUS_FUMES", "DEADLY_POISON" });
+    Same("CATALYST,DEADLY_POISON,NOXIOUS_FUMES", string.Join(",", picks), "upgrade: priority, then core, max 3");
+    Same(0, Silent("STRIKE_SILENT").UpgradePicks(new[] { "STRIKE_SILENT" }).Count, "upgrade: no build, no picks");
+}
+
 static void TestArch_Relic()
 {
     var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES");
@@ -306,7 +322,7 @@ static void TestArch_RealFile()
     while (dir != null && !File.Exists(Path.Combine(dir.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json"))) dir = dir.Parent;
     Check(dir != null, "archetypes.json not found");
     var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(dir!.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json")));
-    Check(data.Characters.Count == 5 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
+    Check(data.Characters.Count == 6 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
 }
 
 static void TestLoc_English()
@@ -341,7 +357,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(69, eng.Count, "key count");
+    Same(90, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -359,6 +375,49 @@ static void TestPotionOdds_Percent()
     Same(100, PotionOdds.Percent(0.95f, true, false), "potion: clamp high");
     Same(0, PotionOdds.Percent(-0.1f, false, false), "potion: clamp low");
     Same(100, PotionOdds.Percent(0.3f, false, true), "potion: forced");
+}
+
+static void TestRareCardOdds()
+{
+    // Offsets rise by growth after every non-rare card; negative odds never roll rare.
+    Same(0, RareCardOdds.Percent(-0.05f, 0.03f, 0.01f), "rare: start of run");
+    Same(12, RareCardOdds.Percent(0f, 0.03f, 0.01f), "rare: 1 - .97*.96*.95");
+    Same(51, RareCardOdds.Percent(0.1f, 0.1f, 0.01f), "rare: elite, 1 - .8*.79*.78");
+    Same(81, RareCardOdds.Percent(0.4f, 0.03f, 0.01f), "rare: offset capped at 0.4");
+    Same(100, RareCardOdds.Percent(0.95f, 0.1f, 0.01f), "rare: clamp high");
+    Same(6, RareCardOdds.Percent(0.0f, 0.0149f, 0.005f), "rare: scarcity ascension");
+}
+
+static void TestRestHeal()
+{
+    Same((24, 54), RestHeal.Apply(24m, 30, 80), "heal: plain");
+    Same((10, 80), RestHeal.Apply(24m, 70, 80), "heal: clamped to max");
+    Same((23, 53), RestHeal.Apply(23.1m, 30, 77), "heal: fractional amount truncates like the game");
+    Same((0, 80), RestHeal.Apply(24m, 80, 80), "heal: full");
+}
+
+static HashSet<UnknownRoom> Rooms(params UnknownRoom[] r) => r.ToHashSet();
+
+static string Unknown(IReadOnlyList<(UnknownRoom, float)> odds, HashSet<UnknownRoom> allowed) =>
+    string.Join(",", UnknownRoomOdds.Compute(odds, allowed).Select(o => $"{o.Room}:{o.Pct}"));
+
+static void TestUnknownRoomOdds()
+{
+    var start = new (UnknownRoom, float)[] { (UnknownRoom.Monster, 0.1f), (UnknownRoom.Elite, -1f), (UnknownRoom.Treasure, 0.02f), (UnknownRoom.Shop, 0.03f) };
+    var all = Rooms(UnknownRoom.Monster, UnknownRoom.Elite, UnknownRoom.Treasure, UnknownRoom.Shop, UnknownRoom.Event);
+    Same("Monster:10,Shop:3,Treasure:2,Event:85", Unknown(start, all), "unknown: base odds, negative elite never rolls");
+    all.Remove(UnknownRoom.Shop);
+    Same("Monster:10,Treasure:2,Event:88", Unknown(start, all), "unknown: shop blacklisted");
+    Same("Shop:3,Treasure:2,Event:95", Unknown(start, Rooms(UnknownRoom.Treasure, UnknownRoom.Shop, UnknownRoom.Event)), "unknown: Juzu Bracelet");
+    Same("Event:100", Unknown(start, Rooms(UnknownRoom.Event)), "unknown: only events");
+    var grown = new (UnknownRoom, float)[] { (UnknownRoom.Monster, 0.7f), (UnknownRoom.Elite, 0.2f), (UnknownRoom.Treasure, 0.5f), (UnknownRoom.Shop, 0.03f) };
+    Same("Monster:70,Elite:20,Treasure:10", Unknown(grown, Rooms(UnknownRoom.Monster, UnknownRoom.Elite, UnknownRoom.Treasure, UnknownRoom.Shop, UnknownRoom.Event)), "unknown: running total passes 1");
+    Same("Treasure:100", Unknown(new (UnknownRoom, float)[] { (UnknownRoom.Treasure, 0f), (UnknownRoom.Shop, 0f) }, Rooms(UnknownRoom.Shop, UnknownRoom.Treasure)), "unknown: no Event falls back to lowest room");
+    Same(null, UnknownRoomOdds.FirstRunOverride(5, 0), "first run: veterans use normal odds");
+    Same(UnknownRoom.Event, UnknownRoomOdds.FirstRunOverride(0, 1), "first run: second ? is an event");
+    Same(UnknownRoom.Monster, UnknownRoomOdds.FirstRunOverride(0, 2), "first run: third ? is a fight");
+    Same(null, UnknownRoomOdds.FirstRunOverride(0, 3), "first run: later normal");
+    Same("Fight 10% \u00b7 Shop 3% \u00b7 Event 87%", UnknownRoomOdds.Format(new[] { (UnknownRoom.Monster, 10), (UnknownRoom.Shop, 3), (UnknownRoom.Event, 87) }, TestLoc.Eng), "unknown: format");
 }
 
 // Every literal SPIREHELPER key written in the code (UI, Logic) exists.
@@ -382,7 +441,7 @@ static void TestLoc_ArchetypeNames()
 {
     var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(TestLoc.Root(), "SpireHelper", "SpireHelper", "data", "archetypes.json")));
     var wanted = data.Characters.SelectMany(c => c.Value.Select(a => $"SPIREHELPER.arch.{c.Key}.{a.Id}")).ToList();
-    Same(25, wanted.Count, "archetype count");
+    Same(33, wanted.Count, "archetype count");
     foreach (var lang in TestLoc.Languages())
     {
         var table = TestLoc.Load(lang);
@@ -422,10 +481,15 @@ TestTags();
 TestArch_ThresholdAndTie();
 TestArch_RecommendTexts();
 TestArch_PriorityNeedsMin();
+TestArch_InDeck();
+TestArch_UpgradePicks();
 TestArch_Relic();
 TestArch_RealFile();
 TestPlayCount_Badge();
 TestPotionOdds_Percent();
+TestRareCardOdds();
+TestRestHeal();
+TestUnknownRoomOdds();
 TestLoc_English();
 TestLoc_SameKeysInAllLanguages();
 TestLoc_KeysUsedByCodeExist();

@@ -20,6 +20,10 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowTeammateHand { get; set; } = true;
     public static bool ShowTeammateTags { get; set; } = true;
     public static bool ShowCardPlayCount { get; set; } = true;
+    public static bool AutoTargetSingleEnemy { get; set; } = true;
     public static bool ShowShopRemovePrice { get; set; } = true;
     public static bool ShowPotionChance { get; set; } = true;
+    public static bool ShowRareCardChance { get; set; } = true;
+    public static bool ShowUnknownRoomOdds { get; set; } = true;
+    public static bool ShowRestHeal { get; set; } = true;
 }
