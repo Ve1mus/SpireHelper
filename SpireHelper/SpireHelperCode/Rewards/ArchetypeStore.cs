@@ -11,6 +11,7 @@ namespace SpireHelper.SpireHelperCode.Rewards;
 public static class ArchetypeStore
 {
     private const string DataPath = "res://SpireHelper/data/archetypes.json";
+    private const float CardBadgeWidth = 280;
     private static ArchetypeData? _data;
     private static bool _loaded;
 
@@ -47,11 +48,25 @@ public static class ArchetypeStore
         return label;
     }
 
+    public static PanelContainer? AddCardBadge(Control owner, string name, Recommendation? recommendation, string? copies = null)
+    {
+        if (recommendation == null && copies == null) return null;
+        var tone = recommendation switch
+        {
+            { Stars: >= 2 } => HintTone.Priority,
+            { Stars: 1 } => HintTone.InBuild,
+            { Color: RecColor.Muted } => HintTone.OffBuild,
+            _ => HintTone.Neutral,
+        };
+        return UiStyle.AddBadge(owner, name, recommendation?.Text ?? copies!, tone, CardBadgeWidth,
+            recommendation != null ? copies : null);
+    }
+
     /// <summary>
-    /// Detach before freeing: a label only queued for deletion keeps its name until the frame ends, so a new label added
+    /// Detach before freeing: a hint only queued for deletion keeps its name until the frame ends, so a new hint added
     /// in the same frame would be renamed by Godot and never found again.
     /// </summary>
-    public static void RemoveLabel(Node owner, string name)
+    public static void RemoveHint(Node owner, string name)
     {
         var old = owner.GetNodeOrNull(name);
         if (old == null) return;

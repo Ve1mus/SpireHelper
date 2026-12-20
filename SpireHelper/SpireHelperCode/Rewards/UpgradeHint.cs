@@ -25,12 +25,13 @@ public static class UpgradeHint
             var picks = archetypes.UpgradePicks(upgradable.Select(c => c.Id.Entry));
             if (picks.Count == 0) return;
             var names = picks.Select(id => upgradable.First(c => c.Id.Entry == id).Title);
-            var label = UiStyle.MakeLabel(26, UiStyle.Gold);
-            label.Text = Loc.F("SPIREHELPER.ui.upgrade_hint", ("cards", string.Join(", ", names)));
-            label.ZIndex = 100;
-            label.Size = label.GetCombinedMinimumSize();
-            label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop, Control.LayoutPresetMode.KeepSize, 96);
-            __result.AddChild(label);
+            var text = Loc.F("SPIREHELPER.ui.upgrade_hint", ("cards", string.Join(", ", names)));
+            var badge = UiStyle.AddBadge(__result, "SpireHelperUpgradeHint", text, HintTone.Priority, 1200);
+            void Place() => badge.Position = new Vector2((__result.Size.X - badge.Size.X) / 2, 96);
+            badge.Resized += Place;
+            __result.Resized += Place;
+            badge.TreeExiting += () => __result.Resized -= Place;
+            Place();
         }
         catch (Exception e)
         {

@@ -22,29 +22,31 @@ namespace SpireHelper.SpireHelperCode.Map;
 [HarmonyPatch(typeof(NMapPoint), "OnFocus")]
 public static class MapHintFocusPatch
 {
-    public static void Postfix(NMapPoint __instance) => MapHint.Show(__instance);
+    public static void Postfix(NMapPoint __instance) => MapHint.ShowFor(__instance);
 }
 
 [HarmonyPatch(typeof(NMapPoint), "OnUnfocus")]
 public static class MapHintUnfocusPatch
 {
-    public static void Postfix(NMapPoint __instance) => MapHint.Hide(__instance);
+    public static void Postfix(NMapPoint __instance) => MapHint.HideFor(__instance);
 }
 
-public static class MapHint
+public partial class MapHint : Control
 {
     private const string NodeName = "SpireHelperMapHint";
+    private const float ViewportMargin = 8;
+    private const float PointGap = 10;
+    private const float TooltipWidth = 510;
+    private PanelContainer? _panel;
 
-    public static void Show(NMapPoint node)
+    public static void ShowFor(NMapPoint node)
     {
-        Hide(node);
+        HideFor(node);
         if (node.Point == null) return;
         var lines = new List<string>();
+        string? route = null;
         if (SpireHelperConfig.ShowMapHint)
-        {
-            var path = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()), Loc.Tr);
-            if (path != null) lines.Add(path);
-        }
+            route = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()), Loc.Tr);
         switch (node.Point.PointType)
         {
             case MapPointType.Shop when SpireHelperConfig.ShowShopRemovePrice:
@@ -63,17 +65,39 @@ public static class MapHint
                 AddIfSet(lines, RestHealLine());
                 break;
         }
-        if (lines.Count == 0) return;
-        var text = string.Join("\n", lines);
+        if (route == null && lines.Count == 0) return;
+        var stats = lines.Count > 0 ? string.Join("\n", lines) : null;
 
-        var label = UiStyle.MakeLabel(20, UiStyle.Cream);
-        label.Name = NodeName;
-        label.Text = text;
-        label.ZIndex = 100;
-        label.Size = label.GetCombinedMinimumSize();
-        // Centred above the point (control rect is the point's clickable area).
-        label.Position = new Vector2((node.Size.X - label.Size.X) / 2, -label.Size.Y - 8);
-        node.AddChild(label);
+        var hint = new MapHint { Name = NodeName, MouseFilter = MouseFilterEnum.Ignore };
+        node.AddChild(hint);
+        hint._panel = UiStyle.AddBadge(hint, "Panel", route ?? stats!, HintTone.Map, TooltipWidth, route != null ? stats : null);
+        hint.PlacePanel(node);
+    }
+
+    public override void _Process(double delta)
+    {
+        // The focused point can move while the map scrolls.
+        if (_panel != null && GetParent() is NMapPoint node) PlacePanel(node);
+    }
+
+    private void PlacePanel(NMapPoint node)
+    {
+        var panel = _panel!;
+        var viewport = GetViewportRect();
+        var point = node.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, node.Size);
+        panel.Visible = viewport.Intersects(point);
+        if (!panel.Visible) return;
+
+        var transform = GetGlobalTransformWithCanvas();
+        var bounds = transform * new Rect2(Vector2.Zero, panel.Size);
+        var safe = viewport.Grow(-ViewportMargin);
+        float x = point.GetCenter().X - bounds.Size.X / 2;
+        float y = point.Position.Y - PointGap - bounds.Size.Y;
+        if (y < safe.Position.Y && point.End.Y + PointGap + bounds.Size.Y <= safe.End.Y)
+            y = point.End.Y + PointGap;
+        x = Mathf.Clamp(x, safe.Position.X, Mathf.Max(safe.Position.X, safe.End.X - bounds.Size.X));
+        y = Mathf.Clamp(y, safe.Position.Y, Mathf.Max(safe.Position.Y, safe.End.Y - bounds.Size.Y));
+        panel.Position = transform.AffineInverse().BasisXform(new Vector2(x, y) - bounds.Position);
     }
 
     private static Player? LocalPlayer() =>
@@ -200,7 +224,13 @@ public static class MapHint
         }
     }
 
-    public static void Hide(NMapPoint node) => node.GetNodeOrNull(NodeName)?.QueueFree();
+    public static void HideFor(NMapPoint node)
+    {
+        var hint = node.GetNodeOrNull(NodeName);
+        if (hint == null) return;
+        node.RemoveChild(hint);
+        hint.QueueFree();
+    }
 
     private static MapRoom Room(MapPoint p) => p.PointType switch
     {
