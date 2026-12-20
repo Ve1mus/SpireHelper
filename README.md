@@ -16,14 +16,14 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Deck**
 - Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
-- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. Cards for sale in the shop get the same hint under the price. Cards you already own show `In deck: N`. On the upgrade screen (rest site smith, events), a line at the top names up to three cards of your build worth upgrading. Archetypes cover all six characters. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
+- Card rewards show a framed build hint below the card, with distinct styles for priority, in-build, and off-build picks. Shop cards show the same badge below the price. Cards you already own show `In deck: N`. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. On the upgrade screen (rest site smith, events), a line at the top names up to three cards of your build worth upgrading. Builds cover all six characters. The mod detects your archetype from the cards in your deck using [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
 
 **Co-op**
 - Hover a teammate to see their hand and energy.
 - Above each teammate: the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw.
 
 **Map**
-- Hover a map node to see the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
+- Hover a map node to see a framed tooltip with the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
 - On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
 - On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`, and of at least one rare card in the reward, e.g. `Rare card chance: 6%`.
 - On an unknown room you can enter next: the odds of what it turns into, e.g. `Enemy 10% · Shop 3% · Treasure 2% · Event 85%`.

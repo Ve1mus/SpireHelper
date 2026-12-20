@@ -41,17 +41,17 @@ public static class RelicHint
         Hide(owner);
         var relic = OfferedRelic(owner);
         if (relic == null) return;
-        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry), 22);
-        if (label == null) return;
-        label.Name = NodeName;
+        var badge = ArchetypeStore.AddCardBadge(owner, NodeName, ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry));
+        if (badge == null) return;
         // Reward rows stack vertically: put the hint to the right (the tip opens to the left). Relic icons: above.
-        label.Position = owner is NRewardButton
-            ? new Vector2(owner.Size.X + 12, (owner.Size.Y - label.Size.Y) / 2)
-            : new Vector2((owner.Size.X - label.Size.X) / 2, -label.Size.Y - 8);
-        owner.AddChild(label);
+        void Place() => badge.Position = owner is NRewardButton
+            ? new Vector2(owner.Size.X + 12, (owner.Size.Y - badge.Size.Y) / 2)
+            : new Vector2((owner.Size.X - badge.Size.X) / 2, -badge.Size.Y - 8);
+        badge.Resized += Place;
+        Place();
     }
 
-    public static void Hide(Control owner) => ArchetypeStore.RemoveLabel(owner, NodeName);
+    public static void Hide(Control owner) => ArchetypeStore.RemoveHint(owner, NodeName);
 
     private static RelicModel? OfferedRelic(Control owner) => owner switch
     {
@@ -101,24 +101,26 @@ public static class ShopCardHint
 
     public static void Postfix(NMerchantCard __instance)
     {
-        ArchetypeStore.RemoveLabel(__instance, NodeName);
+        ArchetypeStore.RemoveHint(__instance, NodeName);
         if (__instance.Entry is not MerchantCardEntry { CreationResult.Card: var card }) return;
-        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.Recommend(card.Id.Entry), 26);
-        if (label == null) return;
-        label.Name = NodeName;
-        label.AddThemeConstantOverride("outline_size", 8);
-        label.HorizontalAlignment = HorizontalAlignment.Center;
-        __instance.AddChild(label);
-        // The price label is laid out after the slot is filled: place the hint next frame, in the slot's own
-        // coordinates so the shop's slide-in animation carries it along.
-        Callable.From(() => Place(__instance, label)).CallDeferred();
-    }
+        if (__instance.GetNodeOrNull<Control>("%CostLabel") is not { } cost) return;
+        var badge = ArchetypeStore.AddCardBadge(__instance, NodeName, ArchetypeStore.ForMe()?.Recommend(card.Id.Entry));
+        if (badge == null) return;
 
-    private static void Place(Control slot, Label label)
-    {
-        if (!GodotObject.IsInstanceValid(label) || slot.GetNodeOrNull<Control>("%CostLabel") is not { } cost) return;
-        var r = cost.GetGlobalRect();
-        var below = slot.GetGlobalTransform().AffineInverse() * new Vector2(r.GetCenter().X, r.End.Y + 2);
-        label.Position = new Vector2(below.X - label.Size.X / 2, below.Y);
+        // In the slot's own coordinates, so the shop's slide-in and the card's hover scale carry the badge along.
+        void Place()
+        {
+            if (!GodotObject.IsInstanceValid(badge) || !GodotObject.IsInstanceValid(cost)) return;
+            var priceBottom = cost.GetGlobalTransform() * new Vector2(cost.Size.X / 2, cost.Size.Y);
+            var anchor = __instance.GetGlobalTransform().AffineInverse() * priceBottom;
+            badge.Position = anchor + new Vector2(-badge.Size.X / 2, 4);
+        }
+
+        badge.Resized += Place;
+        cost.Resized += Place;
+        badge.TreeExiting += () => cost.Resized -= Place;
+        Place();
+        // The price label may be laid out after the slot is filled.
+        Callable.From(Place).CallDeferred();
     }
 }

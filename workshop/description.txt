@@ -16,6 +16,7 @@
 [list]
 [*]Hold [b]C[/b] for a deck breakdown by type and cost.
 [*]Card and relic rewards, relic choices in events and cards in the shop get a build hint based on the archetype your deck is heading for. Builds for all six characters.
+[*]Card build hints appear in framed badges below reward cards and shop prices, with distinct styles for priority, in-build, and off-build picks.
 [*]Cards you already own show [b]In deck: N[/b].
 [*]Upgrade screen (rest site, events): up to three cards of your build worth upgrading.
 [/list]
@@ -28,7 +29,7 @@
 
 [h2]Map[/h2]
 [list]
-[*]Hover a node to see the most elites, rest sites, shops, unknown rooms and chests on one path from it to the boss.
+[*]Hover a node to see a framed tooltip with the most elites, rest sites, shops, unknown rooms and chests on one path from it to the boss.
 [*]On a shop node: the card removal price. On a fight or elite node: the potion and rare card chances.
 [*]On an unknown room you can enter next: what it may turn into, with odds.
 [*]On a rest site: how much resting heals.
@@ -60,6 +61,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [list]
 [*]Держи [b]C[/b] — разбивка колоды по типам и стоимости.
 [*]На наградах, при выборе реликвии на событиях и на картах в магазине — подсказка по сборке, к которой идёт твоя колода. Сборки для всех шести персонажей.
+[*]Под картами награды и ценами в магазине появляются плашки с рамкой. Цвет рамки различает приоритетные карты, карты по сборке и карты мимо сборки.
 [*]У карт, которые уже есть, — [b]В колоде: N[/b].
 [*]Экран улучшения (костёр, события) — до трёх карт твоей сборки, которые стоит улучшить.
 [/list]
@@ -72,7 +74,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
 [h2]Карта[/h2]
 [list]
-[*]Навёл на точку — максимум элиток, костров, магазинов, неизвестных комнат и сундуков на одном пути до босса.
+[*]При наведении на точку появляется подсказка в рамке с максимумом элиток, костров, магазинов, неизвестных комнат и сундуков на одном пути до босса.
 [*]На точке магазина — цена удаления карты. На точке боя или элитки — шанс зелья и редкой карты.
 [*]На неизвестной комнате, куда можно пойти следующим ходом, — во что она может превратиться, с шансами.
 [*]На костре — сколько вылечит отдых.
