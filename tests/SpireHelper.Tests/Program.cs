@@ -95,6 +95,15 @@ static void TestDamage_Doom()
     Check(!DamageEstimate.Compute(5, 0, 0, 30, 15, false).DoomLethal, "doom not lethal");
 }
 
+static void TestDamage_PetSoaksAttacks()
+{
+    // 20 attack, 5 block, Osty 10 HP: 15 gets through block, Osty takes 10, face takes 5.
+    Same(5, DamageEstimate.Compute(20, 0, 5, 50, 0, false, attack: 20, petHp: 10).HpLoss, "pet soaks");
+    Same(0, DamageEstimate.Compute(12, 0, 0, 50, 0, false, attack: 12, petHp: 20).HpLoss, "pet soaks all");
+    // 6 end-of-turn damage eats the block first; Osty only covers attacks; unblockable goes to the face.
+    Same(4 + 3, DamageEstimate.Compute(16, 3, 2, 50, 0, false, attack: 10, petHp: 10).HpLoss, "pet skips non-attacks");
+}
+
 static void TestGuard_IgnoresOutsidePlayPhase()
 {
     var g = new EndTurnGuard();
@@ -357,7 +366,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(90, eng.Count, "key count");
+    Same(91, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -459,6 +468,7 @@ TestDamage_BlockDoesNotReduceUnblockable();
 TestDamage_Safe();
 TestDamage_Lethal();
 TestDamage_Doom();
+TestDamage_PetSoaksAttacks();
 TestGuard_IgnoresOutsidePlayPhase();
 TestGuard_UndoWhenReady();
 TestGuard_NoUndoWhenAllReadyOrCantBackOut();

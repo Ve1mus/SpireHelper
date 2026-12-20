@@ -3,7 +3,7 @@
   "name": "SpireHelper",
   "author": "Ve1mus",
   "description": "Подсказки в бою, по колоде, в коопе и на карте. Combat, deck, co-op and map hints.",
-  "version": "v0.3.0",
+  "version": "v0.4.0",
   "min_game_version": "0.107.0",
   "has_pck": true,
   "has_dll": true,

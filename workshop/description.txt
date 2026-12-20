@@ -5,7 +5,7 @@
 [h2]Combat[/h2]
 [list]
 [*]Above each enemy: how much it will deal to you this turn ([b]−15[/b], or [b]?[/b] for hidden intents).
-[*]Above your character: HP forecast — [b]88 (−3)[/b] or [b]88 (85)[/b]. Counts block, poison, burns and other end-of-turn cards, and self-damage. Warns when the turn is lethal.
+[*]Above your character: HP forecast — [b]88 (−3)[/b] or [b]88 (85)[/b]. Counts block, Osty, poison, burns and other end-of-turn cards, and self-damage. Warns when the turn is lethal.
 [*]Draw pile contents above the energy orb, grouped by cost (contents, not draw order).
 [*]A gold [b]x2[/b] / [b]x3[/b] badge above hand cards that will be played more than once.
 [*]With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere.
@@ -25,6 +25,7 @@
 [list]
 [*]Hover a teammate to see their hand and energy.
 [*]Tags above teammates for useful cards in their hand: Vulnerable, Weak, Strength, Block, Energy, Draw.
+[*]Teammates' potions next to their name in the player list; hover one to see what it does.
 [/list]
 
 [h2]Map[/h2]
@@ -50,7 +51,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Бой[/h2]
 [list]
 [*]Над каждым врагом — сколько он нанесёт тебе этим ходом ([b]−15[/b], [b]?[/b] если намерение скрыто).
-[*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b]. Учитывает броню, яд, ожоги и другие карты в руке, самоурон. Предупреждает о смертельном ходе.
+[*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b]. Учитывает броню, Остеи, яд, ожоги и другие карты в руке, самоурон. Предупреждает о смертельном ходе.
 [*]Над энергией — состав стопки добора по стоимости (состав, а не порядок).
 [*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами в руке, которые сыграют больше одного раза.
 [*]Когда остался один враг, атаку не нужно наводить: потяни карту вверх и отпусти где угодно.
@@ -70,6 +71,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [list]
 [*]Навёл на союзника — видишь его руку и энергию.
 [*]Над союзником — полезные карты в его руке: Уязвимость, Слабость, Сила, Броня, Энергия, Добор.
+[*]Зелья союзника — рядом с его ником в списке игроков; наведи, чтобы увидеть, что делает зелье.
 [/list]
 
 [h2]Карта[/h2]

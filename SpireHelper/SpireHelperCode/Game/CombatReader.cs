@@ -10,7 +10,8 @@ using SpireHelper.SpireHelperCode.Logic;
 
 namespace SpireHelper.SpireHelperCode.Game;
 
-public record DamageSources(int Blockable, int Unblockable, bool HasUnknown, int Doom, IReadOnlyList<string> Extra);
+/// <summary><see cref="Attack"/> is the enemy-attack part of <see cref="Blockable"/>; <see cref="PetHp"/> is Osty's HP, which soaks unblocked attacks.</summary>
+public record DamageSources(int Blockable, int Unblockable, bool HasUnknown, int Doom, IReadOnlyList<string> Extra, int Attack, int PetHp);
 
 /// <summary>Reads the game state for the overlay. Every damage source lives in <see cref="Damage"/>.</summary>
 public static class CombatReader
@@ -45,7 +46,7 @@ public static class CombatReader
 
     public static DamageSources Damage(CombatState state, Player me)
     {
-        int blockable = 0, unblockable = 0, doom = 0;
+        int blockable = 0, unblockable = 0, doom = 0, attack = 0;
         bool unknown = false;
         var extra = new Dictionary<string, int>();
 
@@ -60,6 +61,7 @@ public static class CombatReader
         foreach (var (_, damage, isUnknown) in EnemyDamage(state, me))
         {
             blockable += damage;
+            attack += damage;
             unknown |= isUnknown;
         }
 
@@ -105,6 +107,9 @@ public static class CombatReader
             }
         }
 
-        return new DamageSources(blockable, unblockable, unknown, doom, extra.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}").ToList());
+        // Osty takes the unblocked part of enemy attacks until it dies (DieForYouPower).
+        int petHp = me.IsOstyAlive ? me.Osty!.CurrentHp : 0;
+        return new DamageSources(blockable, unblockable, unknown, doom,
+            extra.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}").ToList(), attack, petHp);
     }
 }
