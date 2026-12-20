@@ -8,7 +8,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Combat**
 - Above each enemy: how much it will deal to you this turn, e.g. `−15`, or `?` when the intent is hidden.
-- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
+- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, Osty (it takes unblocked attack damage first), poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
 - Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
 - With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere. The card is played the normal way, on that enemy.
@@ -21,6 +21,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 **Co-op**
 - Hover a teammate to see their hand and energy.
 - Above each teammate: the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw.
+- Teammates' potions next to their name in the player list; hover one to see what it does.
 
 **Map**
 - Hover a map node to see a framed tooltip with the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.

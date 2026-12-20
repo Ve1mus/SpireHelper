@@ -32,7 +32,7 @@ public partial class HpPreviewLabel : VBoxContainer
 
     public void Refresh(DamageSources src, int block, int hp, bool showRemaining)
     {
-        var est = DamageEstimate.Compute(src.Blockable, src.Unblockable, block, hp, src.Doom, src.HasUnknown);
+        var est = DamageEstimate.Compute(src.Blockable, src.Unblockable, block, hp, src.Doom, src.HasUnknown, src.Attack, src.PetHp);
         var text = HpPreview.Format(est, hp, showRemaining, Loc.Tr);
         _hp.Text = text.Hp;
         _bracket.Text = text.Bracket;
