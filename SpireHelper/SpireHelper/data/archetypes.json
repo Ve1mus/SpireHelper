@@ -57,7 +57,10 @@
     ],
     "relics": [
      "CHARONS_ASHES",
-     "UNCEASING_TOP"
+     "UNCEASING_TOP",
+     "TOASTY_MITTENS",
+     "PAELS_EYE",
+     "BLESSED_ANTLER"
     ]
    },
    {
@@ -85,7 +88,10 @@
     ],
     "relics": [
      "SELF_FORMING_CLAY",
-     "ORICHALCUM"
+     "ORICHALCUM",
+     "DIAMOND_DIADEM",
+     "SAI",
+     "PAELS_LEGION"
     ]
    },
    {
@@ -141,7 +147,9 @@
     ],
     "relics": [
      "LANTERN",
-     "BRIMSTONE"
+     "BRIMSTONE",
+     "SNECKO_EYE",
+     "MUSIC_BOX"
     ]
    }
   ],
@@ -176,7 +184,9 @@
      "NINJA_SCROLL",
      "KUNAI",
      "SHURIKEN",
-     "LETTER_OPENER"
+     "LETTER_OPENER",
+     "BRILLIANT_SCARF",
+     "IRON_CLUB"
     ]
    },
    {
@@ -261,7 +271,9 @@
      }
     ],
     "relics": [
-     "PAPER_KRANE"
+     "PAPER_KRANE",
+     "DIAMOND_DIADEM",
+     "PAELS_LEGION"
     ]
    },
    {
@@ -408,7 +420,8 @@
      }
     ],
     "relics": [
-     "IVORY_TILE"
+     "IVORY_TILE",
+     "SNECKO_EYE"
     ]
    }
   ],
@@ -455,7 +468,9 @@
      }
     ],
     "relics": [
-     "ORANGE_DOUGH"
+     "ORANGE_DOUGH",
+     "BRILLIANT_SCARF",
+     "IRON_CLUB"
     ]
    },
    {
@@ -500,7 +515,9 @@
       ]
      }
     ],
-    "relics": []
+    "relics": [
+     "JEWELED_MASK"
+    ]
    },
    {
     "id": "cosmic",
@@ -575,7 +592,8 @@
      }
     ],
     "relics": [
-     "RUNIC_CAPACITOR"
+     "RUNIC_CAPACITOR",
+     "DIAMOND_DIADEM"
     ]
    },
    {
@@ -598,7 +616,10 @@
       ]
      }
     ],
-    "relics": []
+    "relics": [
+     "BRILLIANT_SCARF",
+     "IRON_CLUB"
+    ]
    },
    {
     "id": "dark",
@@ -644,7 +665,8 @@
      }
     ],
     "relics": [
-     "DATA_DISK"
+     "DATA_DISK",
+     "JEWELED_MASK"
     ]
    }
   ]
