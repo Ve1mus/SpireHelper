@@ -1,7 +1,7 @@
 {
   "title": "SpireHelper — combat, deck, co-op and map hints",
   "visibility": "public",
-  "changeNote": "v0.4.0 — HP forecast counts Osty (it takes unblocked attack damage first), teammates' potions next to their name with a hover tooltip / прогноз здоровья учитывает Остеи (он первым принимает урон атак сквозь броню), зелья союзника рядом с его ником с подсказкой при наведении",
+  "changeNote": "v0.4.0 — HP forecast counts Osty (it takes unblocked attack damage first), teammates' potions next to their name with a hover tooltip / прогноз здоровья учитывает Костю (он первым принимает урон атак сквозь броню), зелья союзника рядом с его ником с подсказкой при наведении",
   "tags": ["QoL", "Utility", "Multiplayers"],
   "dependencies": [3737335127],
   "contentDescriptors": []
