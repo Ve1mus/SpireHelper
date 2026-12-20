@@ -1,7 +1,7 @@
 {
   "title": "SpireHelper — combat, deck, co-op and map hints",
   "visibility": "public",
-  "changeNote": "v0.2.0 — x2 badge on hand cards, card removal price on shop nodes, potion chance on fight nodes / значок x2 на картах, цена удаления карты на магазинах, шанс зелья на боях",
+  "changeNote": "v0.3.0 — reworked builds for all 6 characters, shop card and upgrade hints, In deck count, rare card / unknown room / rest heal on the map, no aiming with a single enemy / сборки для всех 6 персонажей, подсказки в магазине и для улучшения карт, «В колоде», редкая карта / «?» / отдых на карте, без прицела при одном враге",
   "tags": ["QoL", "Utility", "Multiplayers"],
   "dependencies": [3737335127],
   "contentDescriptors": []

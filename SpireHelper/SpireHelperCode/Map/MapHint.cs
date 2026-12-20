@@ -3,9 +3,11 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
+using MegaCrit.Sts2.Core.Odds;
 using RoomType = MegaCrit.Sts2.Core.Rooms.RoomType;
 using MegaCrit.Sts2.Core.Runs;
 using SpireHelper.SpireHelperCode.Logic;
@@ -43,13 +45,24 @@ public static class MapHint
             var path = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()), Loc.Tr);
             if (path != null) lines.Add(path);
         }
-        var extra = node.Point.PointType switch
+        switch (node.Point.PointType)
         {
-            MapPointType.Shop when SpireHelperConfig.ShowShopRemovePrice => RemovePriceLine(),
-            MapPointType.Monster or MapPointType.Elite when SpireHelperConfig.ShowPotionChance => PotionLine(node.Point.PointType == MapPointType.Elite),
-            _ => null,
-        };
-        if (extra != null) lines.Add(extra);
+            case MapPointType.Shop when SpireHelperConfig.ShowShopRemovePrice:
+                AddIfSet(lines, RemovePriceLine());
+                break;
+            case MapPointType.Monster or MapPointType.Elite:
+                bool elite = node.Point.PointType == MapPointType.Elite;
+                if (SpireHelperConfig.ShowPotionChance) AddIfSet(lines, PotionLine(elite));
+                if (SpireHelperConfig.ShowRareCardChance) AddIfSet(lines, RareCardLine(elite));
+                break;
+            // The roll happens when the point is entered, so the odds are exact only for points the player can enter next.
+            case MapPointType.Unknown when SpireHelperConfig.ShowUnknownRoomOdds && node.State == MapPointState.Travelable:
+                AddIfSet(lines, UnknownOddsLine());
+                break;
+            case MapPointType.RestSite when SpireHelperConfig.ShowRestHeal:
+                AddIfSet(lines, RestHealLine());
+                break;
+        }
         if (lines.Count == 0) return;
         var text = string.Join("\n", lines);
 
@@ -101,6 +114,88 @@ public static class MapHint
         catch (Exception e)
         {
             MainFile.Log($"potion chance: {e.Message}");
+            return null;
+        }
+    }
+
+    private static void AddIfSet(List<string> lines, string? line)
+    {
+        if (line != null) lines.Add(line);
+    }
+
+    /// <summary>
+    /// Chance of at least one Rare in the next fight's card reward. Monster and elite rewards roll rarity through
+    /// CardRarityOdds.Roll (CardFactory.RollForRarity), which moves the offset after every card.
+    /// </summary>
+    private static string? RareCardLine(bool elite)
+    {
+        try
+        {
+            var me = LocalPlayer();
+            if (me == null) return null;
+            var odds = me.PlayerOdds.CardRarity;
+            int pct = RareCardOdds.Percent(odds.CurrentValue, elite ? CardRarityOdds.EliteRareOdds : CardRarityOdds.RegularRareOdds, odds.RarityGrowth);
+            return Loc.F("SPIREHELPER.map.rare_chance", ("pct", pct));
+        }
+        catch (Exception e)
+        {
+            MainFile.Log($"rare chance: {e.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Room odds of an Unknown point, built exactly like RunManager.EnterMapPointInternal + UnknownMapPointOdds.Roll
+    /// up to the dice roll: blacklist, room-type hook, then the running totals. The roll itself is never made.
+    /// </summary>
+    private static string? UnknownOddsLine()
+    {
+        try
+        {
+            var me = LocalPlayer();
+            if (me == null) return null;
+            var run = me.RunState;
+            int unknownVisited = run.MapPointHistory.SelectMany(l => l).Count(p => p.MapPointType == MapPointType.Unknown);
+            var forced = UnknownRoomOdds.FirstRunOverride(run.UnlockState.NumberOfRuns, unknownVisited);
+            List<(UnknownRoom Room, int Pct)> result;
+            if (forced != null) result = new() { (forced.Value, 100) };
+            else
+            {
+                var o = run.Odds.UnknownMapPoint;
+                var nonEvent = new List<(UnknownRoom, float)>
+                {
+                    (UnknownRoom.Monster, o.MonsterOdds), (UnknownRoom.Elite, o.EliteOdds),
+                    (UnknownRoom.Treasure, o.TreasureOdds), (UnknownRoom.Shop, o.ShopOdds),
+                };
+                var blacklist = RunManager.BuildRoomTypeBlacklist(run.CurrentMapPointHistoryEntry, run.CurrentMapPoint?.Children ?? new HashSet<MapPoint>());
+                IReadOnlySet<RoomType> types = new[] { RoomType.Monster, RoomType.Elite, RoomType.Treasure, RoomType.Shop, RoomType.Event }
+                    .Except(blacklist).ToHashSet();
+                types = Hook.ModifyUnknownMapPointRoomTypes(run, types);
+                var allowed = types.Select(t => (UnknownRoom)(int)t).ToHashSet();
+                result = UnknownRoomOdds.Compute(nonEvent, allowed);
+            }
+            return result.Count == 0 ? null : UnknownRoomOdds.Format(result, Loc.Tr);
+        }
+        catch (Exception e)
+        {
+            MainFile.Log($"unknown odds: {e.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Heal at a rest site from the current HP; GetHealAmount already applies Hook.ModifyRestSiteHealAmount.</summary>
+    private static string? RestHealLine()
+    {
+        try
+        {
+            var me = LocalPlayer();
+            if (me == null) return null;
+            var (healed, hp) = RestHeal.Apply(HealRestSiteOption.GetHealAmount(me), me.Creature.CurrentHp, me.Creature.MaxHp);
+            return Loc.F("SPIREHELPER.map.rest_heal", ("heal", healed), ("hp", hp), ("max", me.Creature.MaxHp));
+        }
+        catch (Exception e)
+        {
+            MainFile.Log($"rest heal: {e.Message}");
             return null;
         }
     }

@@ -3,47 +3,99 @@
  "characters": {
   "IRONCLAD": [
    {
+    "id": "strength",
+    "cards": {
+     "DEMON_FORM": "core",
+     "INFLAME": "core",
+     "FIGHT_ME": "core",
+     "DOMINATE": "core",
+     "BRAND": "core",
+     "TWIN_STRIKE": "support",
+     "SWORD_BOOMERANG": "support",
+     "CONFLAGRATION": "support",
+     "WHIRLWIND": "support",
+     "THRASH": "support",
+     "SETUP_STRIKE": "support",
+     "RUPTURE": "support",
+     "SPITE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "DEMON_FORM",
+       "INFLAME",
+       "FIGHT_ME"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "CONFLAGRATION",
+       "WHIRLWIND",
+       "TWIN_STRIKE"
+      ]
+     }
+    ],
+    "relics": [
+     "BRIMSTONE",
+     "VAJRA",
+     "RUINED_HELMET",
+     "GIRYA",
+     "SHURIKEN",
+     "THUMBSCREW",
+     "SWORD_OF_JADE"
+    ]
+   },
+   {
     "id": "vuln",
     "cards": {
-     "BASH": "core",
      "DOMINATE": "core",
-     "BREAKTHROUGH": "core",
-     "HEADBUTT": "core",
-     "BATTLE_TRANCE": "core",
-     "INFLAME": "support",
-     "UPPERCUT": "support",
+     "CRUELTY": "core",
+     "VICIOUS": "core",
+     "BULLY": "core",
+     "DISMANTLE": "core",
+     "MOLTEN_FIST": "core",
      "THUNDERCLAP": "support",
-     "DEMON_FORM": "support",
-     "FEED": "support"
+     "UPPERCUT": "support",
+     "TAUNT": "support",
+     "TREMBLE": "support",
+     "COLOSSUS": "support",
+     "BREAK": "support"
     },
     "priority": [
      {
       "min": 3,
       "cards": [
-       "DEMON_FORM",
-       "FEED"
+       "CRUELTY",
+       "VICIOUS",
+       "DOMINATE"
       ]
      }
     ],
     "relics": [
      "PAPER_PHROG",
-     "VAJRA",
-     "BRIMSTONE"
+     "BAG_OF_MARBLES",
+     "HAND_DRILL"
     ]
    },
    {
     "id": "exhaust",
     "cards": {
-     "BURNING_PACT": "core",
      "FEEL_NO_PAIN": "core",
      "DARK_EMBRACE": "core",
      "CORRUPTION": "core",
      "FIEND_FIRE": "core",
+     "BURNING_PACT": "core",
      "TRUE_GRIT": "support",
      "SECOND_WIND": "support",
-     "OFFERING": "support",
-     "STOKE": "support",
-     "BRAND": "support"
+     "EVIL_EYE": "support",
+     "FORGOTTEN_RITUAL": "support",
+     "DRUM_OF_BATTLE": "support",
+     "ASHEN_STRIKE": "support",
+     "PACTS_END": "support",
+     "HOWL_FROM_BEYOND": "support",
+     "MIDNIGHT": "support"
     },
     "priority": [
      {
@@ -51,105 +103,130 @@
       "cards": [
        "FEEL_NO_PAIN",
        "DARK_EMBRACE",
-       "BURNING_PACT"
+       "CORRUPTION"
       ]
      }
     ],
     "relics": [
      "CHARONS_ASHES",
-     "UNCEASING_TOP",
      "TOASTY_MITTENS",
-     "PAELS_EYE",
-     "BLESSED_ANTLER"
+     "BURNING_STICKS",
+     "JOSS_PAPER",
+     "FORGOTTEN_SOUL",
+     "PAELS_EYE"
     ]
    },
    {
     "id": "block",
     "cards": {
-     "BODY_SLAM": "core",
      "BARRICADE": "core",
-     "FLAME_BARRIER": "core",
-     "COLOSSUS": "core",
-     "ARMAMENTS": "core",
-     "SHRUG_IT_OFF": "support",
+     "BODY_SLAM": "core",
+     "JUGGERNAUT": "core",
+     "UNMOVABLE": "core",
+     "STONE_ARMOR": "core",
+     "FLAME_BARRIER": "support",
      "IMPERVIOUS": "support",
-     "UNMOVABLE": "support",
-     "JUGGERNAUT": "support",
-     "STONE_ARMOR": "support"
+     "SHRUG_IT_OFF": "support",
+     "BLOOD_WALL": "support",
+     "IRON_WAVE": "support",
+     "COLOSSUS": "support",
+     "ARMAMENTS": "support",
+     "CRIMSON_MANTLE": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
        "BARRICADE",
-       "JUGGERNAUT"
+       "JUGGERNAUT",
+       "BODY_SLAM"
       ]
      }
     ],
     "relics": [
-     "SELF_FORMING_CLAY",
      "ORICHALCUM",
      "DIAMOND_DIADEM",
+     "STURDY_CLAMP",
+     "VAMBRACE",
+     "CLOAK_CLASP",
+     "PAELS_LEGION",
      "SAI",
-     "PAELS_LEGION"
+     "PARRYING_SHIELD"
     ]
    },
    {
     "id": "hp",
     "cards": {
-     "BLOODLETTING": "core",
-     "FEED": "core",
-     "DEMON_FORM": "core",
+     "RUPTURE": "core",
+     "TEAR_ASUNDER": "core",
+     "INFERNO": "core",
+     "SPITE": "core",
      "CRIMSON_MANTLE": "core",
-     "BATTLE_TRANCE": "core",
+     "BLOODLETTING": "support",
      "OFFERING": "support",
      "HEMOKINESIS": "support",
      "BRAND": "support",
-     "RUPTURE": "support"
+     "BREAKTHROUGH": "support",
+     "BLOOD_WALL": "support",
+     "FEED": "support",
+     "DEMONIC_SHIELD": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
-       "FEED",
-       "OFFERING"
+       "RUPTURE",
+       "TEAR_ASUNDER",
+       "INFERNO"
       ]
      }
     ],
     "relics": [
      "DEMON_TONGUE",
      "RED_SKULL",
-     "BLOOD_VIAL",
-     "MEAT_ON_THE_BONE"
+     "SELF_FORMING_CLAY",
+     "CENTENNIAL_PUZZLE"
     ]
    },
    {
-    "id": "heavy",
+    "id": "attacks",
     "cards": {
-     "BLUDGEON": "core",
-     "CINDER": "core",
-     "CONFLAGRATION": "core",
-     "ASHEN_STRIKE": "core",
-     "BATTLE_TRANCE": "core",
-     "WHIRLWIND": "support",
+     "STAMPEDE": "core",
+     "JUGGLING": "core",
+     "AGGRESSION": "core",
+     "ONE_TWO_PUNCH": "core",
+     "HELLRAISER": "core",
+     "PERFECTED_STRIKE": "core",
+     "STOMP": "support",
+     "UNRELENTING": "support",
      "RAMPAGE": "support",
-     "THRASH": "support",
-     "OFFERING": "support"
+     "OUTRAGE": "support",
+     "ANGER": "support",
+     "INFERNAL_BLADE": "support",
+     "TWIN_STRIKE": "support",
+     "POMMEL_STRIKE": "support",
+     "PILLAGE": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
-       "OFFERING",
-       "BATTLE_TRANCE"
+       "STAMPEDE",
+       "JUGGLING",
+       "AGGRESSION",
+       "ONE_TWO_PUNCH"
       ]
      }
     ],
     "relics": [
-     "LANTERN",
-     "BRIMSTONE",
-     "SNECKO_EYE",
-     "MUSIC_BOX"
+     "KUSARIGAMA",
+     "NUNCHAKU",
+     "ORNAMENTAL_FAN",
+     "PEN_NIB",
+     "STRIKE_DUMMY",
+     "CROSSBOW",
+     "MUSIC_BOX",
+     "HISTORY_COURSE"
     ]
    }
   ],
@@ -158,24 +235,35 @@
     "id": "shiv",
     "cards": {
      "BLADE_DANCE": "core",
-     "CLOAK_AND_DAGGER": "core",
      "ACCURACY": "core",
+     "INFINITE_BLADES": "core",
+     "FAN_OF_KNIVES": "core",
+     "KNIFE_TRAP": "core",
      "FINISHER": "core",
-     "AFTERIMAGE": "core",
-     "INFINITE_BLADES": "support",
-     "HIDDEN_DAGGERS": "support",
+     "CLOAK_AND_DAGGER": "support",
      "LEADING_STRIKE": "support",
+     "HIDDEN_DAGGERS": "support",
      "UP_MY_SLEEVE": "support",
      "PHANTOM_BLADES": "support",
-     "KNIFE_TRAP": "support"
+     "BLADE_OF_INK": "support",
+     "STORM_OF_STEEL": "support",
+     "BLADE_SYMPHONY": "support"
     },
     "priority": [
      {
       "min": 3,
       "cards": [
        "ACCURACY",
+       "FAN_OF_KNIVES",
+       "INFINITE_BLADES"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "KNIFE_TRAP",
        "FINISHER",
-       "AFTERIMAGE"
+       "PHANTOM_BLADES"
       ]
      }
     ],
@@ -184,7 +272,10 @@
      "NINJA_SCROLL",
      "KUNAI",
      "SHURIKEN",
-     "LETTER_OPENER",
+     "KUSARIGAMA",
+     "ORNAMENTAL_FAN",
+     "NUNCHAKU",
+     "REGALITE",
      "BRILLIANT_SCARF",
      "IRON_CLUB"
     ]
@@ -192,31 +283,41 @@
    {
     "id": "poison",
     "cards": {
-     "DEADLY_POISON": "core",
-     "BOUNCING_FLASK": "core",
-     "ACCELERANT": "core",
+     "NOXIOUS_FUMES": "core",
      "ENVENOM": "core",
+     "ACCELERANT": "core",
+     "BOUNCING_FLASK": "core",
+     "OUTBREAK": "core",
      "CORROSIVE_WAVE": "core",
-     "NOXIOUS_FUMES": "support",
+     "DEADLY_POISON": "support",
      "POISONED_STAB": "support",
-     "OUTBREAK": "support",
      "SNAKEBITE": "support",
      "HAZE": "support",
-     "MALAISE": "support"
+     "BUBBLE_BUBBLE": "support",
+     "MIRAGE": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "NOXIOUS_FUMES",
+       "ACCELERANT",
+       "ENVENOM"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "BACKFLIP",
-       "BLUR",
-       "FOOTWORK"
+       "OUTBREAK",
+       "CORROSIVE_WAVE",
+       "BOUNCING_FLASK"
       ]
      }
     ],
     "relics": [
      "SNECKO_SKULL",
-     "TWISTED_FUNNEL"
+     "TWISTED_FUNNEL",
+     "UNSETTLING_LAMP"
     ]
    },
    {
@@ -225,81 +326,129 @@
      "ACROBATICS": "core",
      "CALCULATED_GAMBLE": "core",
      "DAGGER_THROW": "core",
-     "ESCAPE_PLAN": "core",
-     "EXPERTISE": "core",
+     "MASTER_PLANNER": "core",
+     "REFLEX": "core",
+     "TACTICIAN": "core",
      "PREPARED": "support",
-     "REFLEX": "support",
-     "TACTICIAN": "support",
      "SURVIVOR": "support",
-     "TOOLS_OF_THE_TRADE": "support"
+     "FLICK_FLACK": "support",
+     "RICOCHET": "support",
+     "MEMENTO_MORI": "support",
+     "UNTOUCHABLE": "support",
+     "HAND_TRICK": "support",
+     "ABRASIVE": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "MASTER_PLANNER",
+       "TACTICIAN",
+       "REFLEX"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "ADRENALINE",
-       "BULLET_TIME",
-       "GRAND_FINALE"
+       "ACROBATICS",
+       "CALCULATED_GAMBLE"
       ]
      }
     ],
     "relics": [
      "TINGSHA",
      "TOUGH_BANDAGES",
-     "RING_OF_THE_SNAKE"
+     "GAMBLING_CHIP"
     ]
    },
    {
     "id": "footwork",
     "cards": {
      "FOOTWORK": "core",
-     "BACKFLIP": "core",
-     "BLUR": "core",
-     "DODGE_AND_ROLL": "core",
      "AFTERIMAGE": "core",
+     "BLUR": "core",
+     "SHADOWMELD": "core",
+     "ABRASIVE": "core",
+     "BACKFLIP": "support",
+     "DODGE_AND_ROLL": "support",
      "DEFLECT": "support",
      "UNTOUCHABLE": "support",
-     "ACROBATICS": "support"
+     "LEG_SWEEP": "support",
+     "DASH": "support",
+     "HAND_TRICK": "support",
+     "WRAITH_FORM": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
+       "FOOTWORK",
        "AFTERIMAGE",
-       "FOOTWORK"
+       "BLUR"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "SHADOWMELD",
+       "ABRASIVE",
+       "WRAITH_FORM"
       ]
      }
     ],
     "relics": [
-     "PAPER_KRANE",
      "DIAMOND_DIADEM",
-     "PAELS_LEGION"
+     "PAELS_LEGION",
+     "SAI",
+     "VAMBRACE",
+     "STURDY_CLAMP",
+     "ODDLY_SMOOTH_STONE",
+     "FRESNEL_LENS"
     ]
    },
    {
-    "id": "rare",
+    "id": "draw",
     "cards": {
-     "ADRENALINE": "core",
-     "BURST": "core",
-     "BULLET_TIME": "core",
+     "SPEEDSTER": "core",
+     "MURDER": "core",
      "GRAND_FINALE": "core",
-     "EXPERTISE": "core",
-     "TOOLS_OF_THE_TRADE": "support",
-     "NIGHTMARE": "support",
-     "ACROBATICS": "support"
+     "TOOLS_OF_THE_TRADE": "core",
+     "CORROSIVE_WAVE": "core",
+     "WELL_LAID_PLANS": "core",
+     "ADRENALINE": "support",
+     "EXPERTISE": "support",
+     "ACROBATICS": "support",
+     "BACKFLIP": "support",
+     "PREDATOR": "support",
+     "BULLET_TIME": "support",
+     "BURST": "support",
+     "PREPARED": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
-       "BURST",
+       "SPEEDSTER",
+       "MURDER",
+       "GRAND_FINALE"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "TOOLS_OF_THE_TRADE",
+       "WELL_LAID_PLANS",
        "ADRENALINE"
       ]
      }
     ],
     "relics": [
      "RING_OF_THE_SNAKE",
-     "BAG_OF_PREPARATION"
+     "BAG_OF_PREPARATION",
+     "PAELS_BLOOD",
+     "SNECKO_EYE",
+     "UNCEASING_TOP",
+     "IRON_CLUB"
     ]
    }
   ],
@@ -307,50 +456,69 @@
    {
     "id": "soul",
     "cards": {
-     "CAPTURE_SPIRIT": "core",
-     "DREDGE": "core",
-     "DRAIN_POWER": "core",
+     "HAUNT": "core",
      "DEVOUR_LIFE": "core",
+     "SOUL_STORM": "core",
      "GLIMPSE_BEYOND": "core",
-     "FETCH": "support",
-     "FEAR": "support",
-     "FLATTEN": "support"
+     "SEVERANCE": "core",
+     "CAPTURE_SPIRIT": "support",
+     "GRAVE_WARDEN": "support",
+     "REAVE": "support",
+     "DIRGE": "support",
+     "SEANCE": "support",
+     "SOULBOUND": "support",
+     "CACOPHONY": "support",
+     "DEATH_MARCH": "support"
     },
     "priority": [
      {
-      "min": 3,
+      "min": 2,
       "cards": [
+       "HAUNT",
        "DEVOUR_LIFE",
-       "FETCH"
+       "SOUL_STORM"
       ]
      }
     ],
     "relics": [
-     "FUNERARY_MASK"
+     "FUNERARY_MASK",
+     "FORGOTTEN_SOUL",
+     "CHARONS_ASHES",
+     "JOSS_PAPER"
     ]
    },
    {
     "id": "summon",
     "cards": {
-     "BODYGUARD": "core",
-     "GRAVE_WARDEN": "core",
-     "FRIENDSHIP": "core",
-     "EIDOLON": "core",
-     "CALL_OF_THE_VOID": "core",
-     "DEMESNE": "support"
+     "CALCIFY": "core",
+     "NECRO_MASTERY": "core",
+     "SQUEEZE": "core",
+     "RATTLE": "core",
+     "SIC_EM": "core",
+     "REANIMATE": "core",
+     "POKE": "support",
+     "FLATTEN": "support",
+     "SNAP": "support",
+     "FETCH": "support",
+     "HIGH_FIVE": "support",
+     "RIGHT_HAND_HAND": "support",
+     "PROTECTOR": "support",
+     "PULL_AGGRO": "support"
     },
     "priority": [
      {
-      "min": 3,
+      "min": 2,
       "cards": [
-       "EIDOLON",
-       "DEMESNE",
-       "CALL_OF_THE_VOID"
+       "CALCIFY",
+       "NECRO_MASTERY",
+       "SQUEEZE",
+       "RATTLE"
       ]
      }
     ],
     "relics": [
      "BOUND_PHYLACTERY",
+     "PHYLACTERY_UNBOUND",
      "BONE_FLUTE"
     ]
    },
@@ -358,18 +526,35 @@
     "id": "doom",
     "cards": {
      "COUNTDOWN": "core",
-     "DIRGE": "core",
      "END_OF_DAYS": "core",
-     "ERADICATE": "core",
-     "DEATHS_DOOR": "core",
-     "DEATH_MARCH": "support"
+     "REAPER_FORM": "core",
+     "TIMES_UP": "core",
+     "NO_ESCAPE": "core",
+     "OBLIVION": "core",
+     "BLIGHT_STRIKE": "support",
+     "SCOURGE": "support",
+     "NEGATIVE_PULSE": "support",
+     "DEATHBRINGER": "support",
+     "SHROUD": "support",
+     "DEATHS_DOOR": "support",
+     "MISERY": "support",
+     "UNDERWORLD": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "COUNTDOWN",
+       "END_OF_DAYS",
+       "REAPER_FORM"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "END_OF_DAYS",
-       "ERADICATE"
+       "TIMES_UP",
+       "NO_ESCAPE",
+       "OBLIVION"
       ]
      }
     ],
@@ -379,49 +564,115 @@
     ]
    },
    {
-    "id": "debuff",
+    "id": "ethereal",
     "cards": {
-     "DEBILITATE": "core",
-     "FEAR": "core",
-     "ENFEEBLING_TOUCH": "core",
-     "DEVOUR_LIFE": "core",
-     "CLEANSE": "core",
-     "FLATTEN": "support"
-    },
-    "priority": [
-     {
-      "min": 3,
-      "cards": [
-       "DEVOUR_LIFE",
-       "CLEANSE"
-      ]
-     }
-    ],
-    "relics": [
-     "BOOK_REPAIR_KNIFE"
-    ]
-   },
-   {
-    "id": "highcost",
-    "cards": {
-     "BURY": "core",
+     "PULL_FROM_BELOW": "core",
      "BANSHEES_CRY": "core",
-     "BORROWED_TIME": "core",
-     "FORBIDDEN_GRIMOIRE": "core",
-     "FLATTEN": "core"
+     "SPIRIT_OF_ASH": "core",
+     "PAGESTORM": "core",
+     "EIDOLON": "core",
+     "CALL_OF_THE_VOID": "core",
+     "SCULPTING_STRIKE": "support",
+     "VEILPIERCER": "support",
+     "DEFILE": "support",
+     "DEFY": "support",
+     "FEAR": "support",
+     "PARSE": "support",
+     "ENFEEBLING_TOUCH": "support",
+     "DEMESNE": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
-       "BORROWED_TIME",
-       "FORBIDDEN_GRIMOIRE"
+       "PULL_FROM_BELOW",
+       "BANSHEES_CRY",
+       "SPIRIT_OF_ASH",
+       "PAGESTORM"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "EIDOLON",
+       "CALL_OF_THE_VOID",
+       "DEMESNE"
+      ]
+     }
+    ],
+    "relics": [
+     "BIG_HAT",
+     "GHOST_SEED",
+     "MUSIC_BOX",
+     "CHARONS_ASHES",
+     "JOSS_PAPER"
+    ]
+   },
+   {
+    "id": "debuff",
+    "cards": {
+     "SLEIGHT_OF_FLESH": "core",
+     "MISERY": "core",
+     "DEBILITATE": "core",
+     "DEATHBRINGER": "core",
+     "PUTREFY": "core",
+     "FEAR": "support",
+     "DEFY": "support",
+     "ENFEEBLING_TOUCH": "support",
+     "HIGH_FIVE": "support",
+     "SHARED_FATE": "support",
+     "NEGATIVE_PULSE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "SLEIGHT_OF_FLESH",
+       "MISERY",
+       "DEBILITATE"
+      ]
+     }
+    ],
+    "relics": [
+     "UNSETTLING_LAMP",
+     "PAPER_KRANE",
+     "PAPER_PHROG",
+     "RED_MASK",
+     "BAG_OF_MARBLES"
+    ]
+   },
+   {
+    "id": "highcost",
+    "cards": {
+     "DANSE_MACABRE": "core",
+     "RIGHT_HAND_HAND": "core",
+     "BORROWED_TIME": "core",
+     "BURY": "core",
+     "REAP": "core",
+     "MELANCHOLY": "core",
+     "SQUEEZE": "support",
+     "REANIMATE": "support",
+     "DELAY": "support",
+     "SOW": "support",
+     "SEVERANCE": "support",
+     "LEGION_OF_BONE": "support",
+     "THE_SCYTHE": "support",
+     "BANSHEES_CRY": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "DANSE_MACABRE",
+       "RIGHT_HAND_HAND",
+       "BORROWED_TIME"
       ]
      }
     ],
     "relics": [
      "IVORY_TILE",
-     "SNECKO_EYE"
+     "INTIMIDATING_HELMET",
+     "BOOKMARK"
     ]
    }
   ],
@@ -429,115 +680,194 @@
    {
     "id": "stars",
     "cards": {
-     "GLOW": "core",
-     "GATHER_LIGHT": "core",
-     "GUIDING_STAR": "core",
+     "GENESIS": "core",
      "CHILD_OF_THE_STARS": "core",
-     "GENESIS": "core"
+     "BLACK_HOLE": "core",
+     "THE_SEALED_THRONE": "core",
+     "RADIATE": "core",
+     "GLOW": "support",
+     "GATHER_LIGHT": "support",
+     "HIDDEN_CACHE": "support",
+     "SOLAR_STRIKE": "support",
+     "SHINING_STRIKE": "support",
+     "CONVERGENCE": "support",
+     "ROYAL_GAMBLE": "support",
+     "GUIDING_STAR": "support"
     },
     "priority": [
      {
       "min": 3,
       "cards": [
+       "GENESIS",
        "CHILD_OF_THE_STARS",
-       "GENESIS"
+       "BLACK_HOLE",
+       "THE_SEALED_THRONE"
       ]
      }
     ],
     "relics": [
      "GALACTIC_DUST",
-     "LUNAR_PASTRY"
+     "LUNAR_PASTRY",
+     "MINI_REGENT",
+     "DIVINE_DESTINY"
     ]
    },
    {
     "id": "zero",
     "cards": {
+     "COMET": "core",
      "ALIGNMENT": "core",
-     "FALLING_STAR": "core",
-     "CLOAK_OF_STARS": "core",
-     "COLLISION_COURSE": "core",
-     "COMET": "core"
+     "LUNAR_BLAST": "core",
+     "MAKE_IT_SO": "core",
+     "MONOLOGUE": "core",
+     "CLOAK_OF_STARS": "support",
+     "PARTICLE_WALL": "support",
+     "GAMMA_BLAST": "support",
+     "METEOR_SHOWER": "support",
+     "ASTRAL_PULSE": "support",
+     "STARDUST": "support",
+     "BIG_BANG": "support",
+     "COLLISION_COURSE": "support"
     },
     "priority": [
      {
       "min": 3,
       "cards": [
-       "ALIGNMENT",
-       "COMET"
+       "LUNAR_BLAST",
+       "MAKE_IT_SO",
+       "MONOLOGUE",
+       "ALIGNMENT"
       ]
      }
     ],
     "relics": [
-     "ORANGE_DOUGH",
      "BRILLIANT_SCARF",
-     "IRON_CLUB"
+     "IRON_CLUB",
+     "POWER_CELL",
+     "TUNING_FORK",
+     "RAINBOW_RING"
+    ]
+   },
+   {
+    "id": "forge",
+    "cards": {
+     "SUMMON_FORTH": "core",
+     "SEEKING_EDGE": "core",
+     "SWORD_SAGE": "core",
+     "CONQUEROR": "core",
+     "FURNACE": "core",
+     "THE_SMITH": "core",
+     "PARRY": "support",
+     "BEAT_INTO_SHAPE": "support",
+     "BULWARK": "support",
+     "REFINE_BLADE": "support",
+     "SPOILS_OF_BATTLE": "support",
+     "WROUGHT_IN_WAR": "support",
+     "HAMMER_TIME": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "SEEKING_EDGE",
+       "SWORD_SAGE",
+       "SUMMON_FORTH"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "FURNACE",
+       "CONQUEROR",
+       "THE_SMITH"
+      ]
+     }
+    ],
+    "relics": [
+     "FENCING_MANUAL"
     ]
    },
    {
     "id": "command",
     "cards": {
+     "BEGONE": "core",
      "CHARGE": "core",
-     "CONQUEROR": "core",
      "GUARDS": "core",
-     "HEGEMONY": "core",
-     "ARSENAL": "core"
+     "ARSENAL": "core",
+     "PILLAR_OF_CREATION": "core",
+     "SUPERMASSIVE": "core",
+     "COLLISION_COURSE": "support",
+     "CRASH_LANDING": "support",
+     "SPECTRUM_SHIFT": "support",
+     "QUASAR": "support",
+     "MANIFEST_AUTHORITY": "support",
+     "BUNDLE_OF_JOY": "support",
+     "HEIRLOOM_HAMMER": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "ARSENAL",
+       "PILLAR_OF_CREATION",
+       "SUPERMASSIVE"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "ARSENAL"
+       "GUARDS",
+       "CHARGE",
+       "BEGONE"
       ]
      }
     ],
     "relics": [
-     "FENCING_MANUAL",
-     "VITRUVIAN_MINION"
+     "VITRUVIAN_MINION",
+     "REGALITE",
+     "ORANGE_DOUGH",
+     "TOOLBOX",
+     "LEAD_PAPERWEIGHT",
+     "DINGY_RUG",
+     "VEXING_PUZZLEBOX"
     ]
    },
    {
     "id": "power",
     "cards": {
-     "ARSENAL": "core",
-     "GENESIS": "core",
-     "FURNACE": "core",
-     "HAMMER_TIME": "core",
-     "BLACK_HOLE": "core"
+     "VOID_FORM": "core",
+     "TYRANNY": "core",
+     "MONARCHS_GAZE": "core",
+     "NEUTRON_AEGIS": "core",
+     "ORBIT": "core",
+     "ARSENAL": "support",
+     "FURNACE": "support",
+     "GENESIS": "support",
+     "BLACK_HOLE": "support",
+     "SWORD_SAGE": "support",
+     "SEEKING_EDGE": "support",
+     "PALE_BLUE_DOT": "support",
+     "SPECTRUM_SHIFT": "support"
     },
     "priority": [
      {
       "min": 3,
       "cards": [
        "ARSENAL",
-       "GENESIS",
        "FURNACE",
-       "HAMMER_TIME"
+       "GENESIS",
+       "MONARCHS_GAZE"
       ]
      }
     ],
     "relics": [
-     "JEWELED_MASK"
-    ]
-   },
-   {
-    "id": "cosmic",
-    "cards": {
-     "BIG_BANG": "core",
-     "BOMBARDMENT": "core",
-     "HEAVENLY_DRILL": "core",
-     "DYING_STAR": "core",
-     "FOREGONE_CONCLUSION": "core"
-    },
-    "priority": [
-     {
-      "min": 2,
-      "cards": [
-       "BIG_BANG"
-      ]
-     }
-    ],
-    "relics": [
-     "LUNAR_PASTRY"
+     "JEWELED_MASK",
+     "GAME_PIECE",
+     "MUMMIFIED_HAND",
+     "LOST_WISP",
+     "PERMAFROST",
+     "FROZEN_EGG",
+     "LASTING_CANDY"
     ]
    }
   ],
@@ -545,30 +875,47 @@
    {
     "id": "lightning",
     "cards": {
-     "BALL_LIGHTNING": "core",
-     "BEAM_CELL": "core",
+     "STORM": "core",
+     "THUNDER": "core",
+     "TESLA_COIL": "core",
+     "TEMPEST": "core",
+     "VOLTAIC": "core",
      "DEFRAGMENT": "core",
-     "CAPACITOR": "core",
-     "COMPILE_DRIVER": "core",
-     "STORM": "support",
-     "VOLTAIC": "support",
-     "TESLA_COIL": "support"
+     "BALL_LIGHTNING": "support",
+     "CAPACITOR": "support",
+     "LOOP": "support",
+     "LIGHTNING_ROD": "support",
+     "BARRAGE": "support",
+     "BIASED_COGNITION": "support",
+     "RAINBOW": "support",
+     "COMPILE_DRIVER": "support"
     },
     "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "THUNDER",
+       "STORM",
+       "VOLTAIC"
+      ]
+     },
      {
       "min": 3,
       "cards": [
        "DEFRAGMENT",
-       "CAPACITOR"
+       "CAPACITOR",
+       "LOOP"
       ]
      }
     ],
     "relics": [
      "CRACKED_CORE",
+     "INFUSED_CORE",
      "DATA_DISK",
      "GOLD_PLATED_CABLES",
      "RUNIC_CAPACITOR",
-     "EMOTION_CHIP"
+     "EMOTION_CHIP",
+     "METRONOME"
     ]
    },
    {
@@ -577,21 +924,38 @@
      "COLD_SNAP": "core",
      "COOLHEADED": "core",
      "GLACIER": "core",
-     "BUFFER": "core",
-     "GENETIC_ALGORITHM": "core",
-     "CHARGE_BATTERY": "support",
-     "CHILL": "support"
+     "HAILSTORM": "core",
+     "COOLANT": "core",
+     "HIBERNATE": "core",
+     "CHILL": "support",
+     "ICE_LANCE": "support",
+     "RAINBOW": "support",
+     "DEFRAGMENT": "support",
+     "CAPACITOR": "support",
+     "LOOP": "support",
+     "GENETIC_ALGORITHM": "support",
+     "BUFFER": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "HAILSTORM",
+       "COOLANT",
+       "HIBERNATE"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "BUFFER",
-       "GENETIC_ALGORITHM"
+       "DEFRAGMENT",
+       "LOOP"
       ]
      }
     ],
     "relics": [
+     "DATA_DISK",
+     "GOLD_PLATED_CABLES",
      "RUNIC_CAPACITOR",
      "DIAMOND_DIADEM"
     ]
@@ -600,49 +964,82 @@
     "id": "claw",
     "cards": {
      "CLAW": "core",
-     "FTL": "core",
-     "GO_FOR_THE_EYES": "core",
+     "FERAL": "core",
+     "ONE_FOR_ALL": "core",
      "ALL_FOR_ONE": "core",
-     "DOUBLE_ENERGY": "core",
+     "ADAPTIVE_STRIKE": "core",
+     "FTL": "core",
+     "BEAM_CELL": "support",
+     "GO_FOR_THE_EYES": "support",
+     "MOMENTUM_STRIKE": "support",
+     "SCRAPE": "support",
+     "TESLA_COIL": "support",
      "SKIM": "support",
-     "SCRAPE": "support"
+     "OVERCLOCK": "support",
+     "BOOT_SEQUENCE": "support"
     },
     "priority": [
      {
+      "min": 2,
+      "cards": [
+       "ONE_FOR_ALL",
+       "FERAL",
+       "ALL_FOR_ONE"
+      ]
+     },
+     {
       "min": 3,
       "cards": [
-       "ALL_FOR_ONE",
-       "DOUBLE_ENERGY"
+       "CLAW",
+       "ADAPTIVE_STRIKE"
       ]
      }
     ],
     "relics": [
-     "BRILLIANT_SCARF",
-     "IRON_CLUB"
+     "POWER_CELL",
+     "IRON_CLUB",
+     "BRILLIANT_SCARF"
     ]
    },
    {
     "id": "dark",
     "cards": {
      "DARKNESS": "core",
-     "CHAOS": "core",
-     "ECHO_FORM": "core",
-     "DOUBLE_ENERGY": "core",
-     "COOLHEADED": "core"
+     "CONSUMING_SHADOW": "core",
+     "SHADOW_SHIELD": "core",
+     "NULL": "core",
+     "MULTI_CAST": "core",
+     "QUADCAST": "core",
+     "LOOP": "support",
+     "SHATTER": "support",
+     "RAINBOW": "support",
+     "CAPACITOR": "support",
+     "DEFRAGMENT": "support",
+     "CHAOS": "support"
     },
     "priority": [
      {
       "min": 2,
       "cards": [
-       "ECHO_FORM",
-       "CHAOS"
+       "DARKNESS",
+       "CONSUMING_SHADOW",
+       "MULTI_CAST"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "QUADCAST",
+       "LOOP"
       ]
      }
     ],
     "relics": [
      "SYMBIOTIC_VIRUS",
+     "GOLD_PLATED_CABLES",
+     "EMOTION_CHIP",
      "RUNIC_CAPACITOR",
-     "EMOTION_CHIP"
+     "DATA_DISK"
     ]
    },
    {
@@ -650,9 +1047,17 @@
     "cards": {
      "CREATIVE_AI": "core",
      "ECHO_FORM": "core",
-     "BIASED_COGNITION": "core",
-     "BUFFER": "core",
-     "DEFRAGMENT": "core"
+     "SIGNAL_BOOST": "core",
+     "SUBROUTINE": "core",
+     "SYNTHESIS": "core",
+     "WHITE_NOISE": "core",
+     "STORM": "support",
+     "MACHINE_LEARNING": "support",
+     "DEFRAGMENT": "support",
+     "BUFFER": "support",
+     "BIASED_COGNITION": "support",
+     "THUNDER": "support",
+     "LOOP": "support"
     },
     "priority": [
      {
@@ -660,13 +1065,260 @@
       "cards": [
        "CREATIVE_AI",
        "ECHO_FORM",
-       "BIASED_COGNITION"
+       "SIGNAL_BOOST"
+      ]
+     },
+     {
+      "min": 2,
+      "cards": [
+       "SUBROUTINE",
+       "SYNTHESIS"
       ]
      }
     ],
     "relics": [
-     "DATA_DISK",
-     "JEWELED_MASK"
+     "JEWELED_MASK",
+     "GAME_PIECE",
+     "LOST_WISP",
+     "MUMMIFIED_HAND",
+     "PERMAFROST",
+     "LASTING_CANDY",
+     "FROZEN_EGG"
+    ]
+   },
+   {
+    "id": "status",
+    "cards": {
+     "SMOKESTACK": "core",
+     "TRASH_TO_TREASURE": "core",
+     "ITERATION": "core",
+     "FLAK_CANNON": "core",
+     "ROCKET_PUNCH": "core",
+     "COMPACT": "core",
+     "BOOST_AWAY": "support",
+     "FIGHT_THROUGH": "support",
+     "GUNK_UP": "support",
+     "OVERCLOCK": "support",
+     "TURBO": "support",
+     "SCAVENGE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "SMOKESTACK",
+       "TRASH_TO_TREASURE",
+       "ITERATION"
+      ]
+     }
+    ],
+    "relics": [
+     "BLESSED_ANTLER",
+     "BIIIG_HUG",
+     "JOSS_PAPER",
+     "TEA_OF_DISCOURTESY"
+    ]
+   }
+  ],
+  "FOOL": [
+   {
+    "id": "aim",
+    "cards": {
+     "ARCHERY": "core",
+     "HEAVY_SHOT": "core",
+     "REPEAT_SHOT": "core",
+     "QUIETUS": "core",
+     "HONING": "core",
+     "SHOW_OFF": "core",
+     "NOCK": "support",
+     "BRACE": "support",
+     "ARROW_STAB": "support",
+     "CHO_READY": "support",
+     "TUNE": "support",
+     "DISLIKE_YOU": "support",
+     "TRICK_SHOT": "support",
+     "SKY_SHOT": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "ARCHERY",
+       "HEAVY_SHOT",
+       "QUIETUS"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "HONING",
+       "REPEAT_SHOT"
+      ]
+     }
+    ],
+    "relics": [
+     "SONG_BOW",
+     "STORYTELLER",
+     "WHITTLING_KNIFE"
+    ]
+   },
+   {
+    "id": "impale",
+    "cards": {
+     "EXPLOSIVE_ARROWS": "core",
+     "SERRATED_ARROWS": "core",
+     "YAH": "core",
+     "NAIL": "core",
+     "QUIVER": "core",
+     "WAH_HAMMER": "support",
+     "BOW_SMACK": "support",
+     "KI_HOP": "support",
+     "EPIC_RETRIEVAL": "support",
+     "UPROOT": "support",
+     "WREST": "support",
+     "RECALL": "support",
+     "TWIN_SHOT": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "EXPLOSIVE_ARROWS",
+       "SERRATED_ARROWS",
+       "QUIVER"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "YAH",
+       "NAIL"
+      ]
+     }
+    ],
+    "relics": [
+     "TWINE"
+    ]
+   },
+   {
+    "id": "melody",
+    "cards": {
+     "MOTIF": "core",
+     "LULLABY": "core",
+     "CODA": "core",
+     "LOST_LUTE": "core",
+     "KI_VERSE": "core",
+     "WAH_SYMPHONY": "core",
+     "RHYTHM_STRIKE": "support",
+     "HARMONIC_SHIELD": "support",
+     "MELODIC_SHOT": "support",
+     "VIOLENT_CHORD": "support",
+     "SONG_PATH": "support",
+     "WAH_CHO": "support",
+     "WAH_KI": "support",
+     "STEADY_CADENCE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "MOTIF",
+       "LOST_LUTE",
+       "KI_VERSE"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "CODA",
+       "LULLABY"
+      ]
+     }
+    ],
+    "relics": [
+     "OCARINA",
+     "CONDUCTORS_BATON"
+    ]
+   },
+   {
+    "id": "sadness",
+    "cards": {
+     "ALL_IS_WELL": "core",
+     "ANGUISH": "core",
+     "ENNUI": "core",
+     "OPTIMISM": "core",
+     "ECSTASY": "core",
+     "BRIGHTEN_UP": "core",
+     "JEST": "support",
+     "SORROWFUL_STRIKE": "support",
+     "VITRIOL": "support",
+     "RUMMAGE": "support",
+     "MOURNING_BLOW": "support",
+     "GROWTH": "support",
+     "PUNCH_OF_JOY": "support",
+     "SELF_DEPRECATE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "ANGUISH",
+       "ALL_IS_WELL",
+       "OPTIMISM"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "ENNUI",
+       "ECSTASY"
+      ]
+     }
+    ],
+    "relics": [
+     "FERTILIZER",
+     "BIZARRE_LAMP",
+     "REGALITE"
+    ]
+   },
+   {
+    "id": "stretch",
+    "cards": {
+     "HIDDEN_ROOTS": "core",
+     "BOUNCE": "core",
+     "BLOSSOM_SHOT": "core",
+     "CHO_KI": "core",
+     "DEEP_STRETCH": "core",
+     "CHO_FIRM": "support",
+     "CHO_LIMBS": "support",
+     "JEST": "support",
+     "YOGA": "support",
+     "WHISTLING_ARROWS": "support",
+     "CHO_READY": "support",
+     "HARMONIC_SHIELD": "support",
+     "COVERING_FIRE": "support"
+    },
+    "priority": [
+     {
+      "min": 2,
+      "cards": [
+       "HIDDEN_ROOTS",
+       "BOUNCE"
+      ]
+     },
+     {
+      "min": 3,
+      "cards": [
+       "BLOSSOM_SHOT",
+       "CHO_KI"
+      ]
+     }
+    ],
+    "relics": [
+     "EXERCISE_MAT",
+     "VAMBRACE",
+     "STURDY_CLAMP",
+     "PAELS_LEGION"
     ]
    }
   ]

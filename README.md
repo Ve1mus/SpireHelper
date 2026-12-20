@@ -11,11 +11,12 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
 - Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
+- With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere. The card is played the normal way, on that enemy.
 - End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
 
 **Deck**
 - Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
-- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
+- On card rewards, each card gets a build hint: priority pick for your archetype, part of your archetype, or off-build. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. Cards for sale in the shop get the same hint under the price. Cards you already own show `In deck: N`. On the upgrade screen (rest site smith, events), a line at the top names up to three cards of your build worth upgrading. Archetypes cover all six characters. The archetype is detected from the cards in your deck; the table lives in [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
 
 **Co-op**
 - Hover a teammate to see their hand and energy.
@@ -24,7 +25,9 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 **Map**
 - Hover a map node to see the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
 - On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
-- On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`.
+- On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`, and of at least one rare card in the reward, e.g. `Rare card chance: 6%`.
+- On an unknown room you can enter next: the odds of what it turns into, e.g. `Enemy 10% · Shop 3% · Treasure 2% · Event 85%`.
+- On a rest site: how much resting heals, e.g. `Rest: +24 HP → 80/80`.
 
 **Other**
 - Every feature can be turned off in the mod configuration menu.
