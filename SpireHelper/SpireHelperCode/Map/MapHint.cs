@@ -37,6 +37,7 @@ public partial class MapHint : Control
     private const float ViewportMargin = 8;
     private const float PointGap = 10;
     private const float TooltipWidth = 510;
+    private const float IconSize = 44;
     private PanelContainer? _panel;
 
     public static void ShowFor(NMapPoint node)
@@ -44,9 +45,7 @@ public partial class MapHint : Control
         HideFor(node);
         if (node.Point == null) return;
         var lines = new List<string>();
-        string? route = null;
-        if (SpireHelperConfig.ShowMapHint)
-            route = MapPaths.Format(MapPaths.Compute(node.Point, Room, p => p.Children, new Dictionary<MapPoint, PathCounts>()), Loc.Tr);
+        Control? route = SpireHelperConfig.ShowMapHint ? RouteColumn(node) : null;
         switch (node.Point.PointType)
         {
             case MapPointType.Shop when SpireHelperConfig.ShowShopRemovePrice:
@@ -70,9 +69,53 @@ public partial class MapHint : Control
 
         var hint = new MapHint { Name = NodeName, MouseFilter = MouseFilterEnum.Ignore };
         node.AddChild(hint);
-        hint._panel = UiStyle.AddBadge(hint, "Panel", route ?? stats!, HintTone.Map, TooltipWidth, route != null ? stats : null);
+        hint._panel = UiStyle.AddBadge(hint, "Panel", stats, HintTone.Map, TooltipWidth, top: route);
         hint.PlacePanel(node);
     }
+
+    /// <summary>
+    /// One row per room type: the map's own icon and the best count on a path from the point to the boss.
+    /// A count equal to the best among the points the player can enter next is highlighted, a zero is dimmed.
+    /// </summary>
+    private static Control RouteColumn(NMapPoint node)
+    {
+        var memo = new Dictionary<MapPoint, PathCounts>();
+        PathCounts Counts(MapPoint p) => MapPaths.Compute(p, Room, q => q.Children, memo);
+        // All map points are siblings under one container.
+        var next = node.GetParent()?.GetChildren().OfType<NMapPoint>()
+            .Where(n => n.State == MapPointState.Travelable && n.Point != null).Select(n => Counts(n.Point)) ?? Enumerable.Empty<PathCounts>();
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        column.AddThemeConstantOverride("separation", 2);
+        foreach (var (room, count, best) in MapPaths.Rows(Counts(node.Point), MapPaths.BestOf(next)))
+        {
+            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, count == 0 ? 0.35f : 1) };
+            row.AddThemeConstantOverride("separation", 8);
+            row.AddChild(new TextureRect
+            {
+                Texture = ResourceLoader.Load<Texture2D>(NNormalMapPoint.IconPath(NNormalMapPoint.IconName(PointType(room))), null, ResourceLoader.CacheMode.Reuse),
+                CustomMinimumSize = new Vector2(IconSize, IconSize),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+            var number = UiStyle.MakeLabel(28, best ? UiStyle.InkHighlight : UiStyle.Ink);
+            number.AddThemeConstantOverride("outline_size", 0);
+            number.Text = count.ToString();
+            number.VerticalAlignment = VerticalAlignment.Center;
+            row.AddChild(number);
+            column.AddChild(row);
+        }
+        return column;
+    }
+
+    private static MapPointType PointType(MapRoom room) => room switch
+    {
+        MapRoom.Elite => MapPointType.Elite,
+        MapRoom.RestSite => MapPointType.RestSite,
+        MapRoom.Shop => MapPointType.Shop,
+        MapRoom.Treasure => MapPointType.Treasure,
+        _ => MapPointType.Unknown,
+    };
 
     public override void _Process(double delta)
     {

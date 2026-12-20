@@ -15,7 +15,7 @@ public enum CardEffect
 /// <summary>A hand card reduced to what the tags need. Cost &lt; 0 means X-cost (always affordable).</summary>
 public record TagCard(CardEffect Effects, int Cost);
 
-public record Tag(string Text, bool Muted);
+public record Tag(CardEffect Effect, string Text, bool Muted);
 
 public static class TeammateTags
 {
@@ -35,7 +35,7 @@ public static class TeammateTags
         foreach (var (effect, key) in Order)
         {
             var giving = cards.Where(c => c.Effects.HasFlag(effect)).ToList();
-            if (giving.Count > 0) tags.Add(new Tag(tr(key), giving.All(c => c.Cost > energy)));
+            if (giving.Count > 0) tags.Add(new Tag(effect, tr(key), giving.All(c => c.Cost > energy)));
         }
         return tags;
     }

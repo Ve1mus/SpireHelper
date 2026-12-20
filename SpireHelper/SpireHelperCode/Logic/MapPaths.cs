@@ -36,15 +36,18 @@ public static class MapPaths
         return memo[node] = best.Add(PathCounts.Of(room(node)));
     }
 
-    /// <summary>"Elites 3 · Rest sites 2 · Shops 1 · ? 4 · Chests 1" (words from <paramref name="tr"/>) without zero entries; null if all zero.</summary>
-    public static string? Format(PathCounts c, Tr tr)
+    /// <summary>Per-type maxima over several options (the points the player can enter next).</summary>
+    public static PathCounts BestOf(IEnumerable<PathCounts> options) => options.Aggregate(default(PathCounts), (a, b) => a.Max(b));
+
+    /// <summary>
+    /// The five tracked rows in display order; Best marks a non-zero count equal to the best one for that type.
+    /// </summary>
+    public static (MapRoom Room, int Count, bool Best)[] Rows(PathCounts c, PathCounts best) => new[]
     {
-        var parts = new List<string>();
-        if (c.Elite > 0) parts.Add(tr.F("SPIREHELPER.ui.map_elite", ("n", c.Elite)));
-        if (c.RestSite > 0) parts.Add(tr.F("SPIREHELPER.ui.map_rest", ("n", c.RestSite)));
-        if (c.Shop > 0) parts.Add(tr.F("SPIREHELPER.ui.map_shop", ("n", c.Shop)));
-        if (c.Unknown > 0) parts.Add(tr.F("SPIREHELPER.ui.map_unknown", ("n", c.Unknown)));
-        if (c.Treasure > 0) parts.Add(tr.F("SPIREHELPER.ui.map_treasure", ("n", c.Treasure)));
-        return parts.Count == 0 ? null : string.Join(" · ", parts);
-    }
+        (MapRoom.Elite, c.Elite, c.Elite > 0 && c.Elite == best.Elite),
+        (MapRoom.RestSite, c.RestSite, c.RestSite > 0 && c.RestSite == best.RestSite),
+        (MapRoom.Shop, c.Shop, c.Shop > 0 && c.Shop == best.Shop),
+        (MapRoom.Unknown, c.Unknown, c.Unknown > 0 && c.Unknown == best.Unknown),
+        (MapRoom.Treasure, c.Treasure, c.Treasure > 0 && c.Treasure == best.Treasure),
+    };
 }

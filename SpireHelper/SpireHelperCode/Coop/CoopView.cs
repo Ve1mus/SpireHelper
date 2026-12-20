@@ -3,6 +3,9 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Platform;
@@ -22,11 +25,12 @@ public partial class CoopView : Control
 {
     private const double RefreshSeconds = 0.25;
     private const int TagFont = 18;
+    private const float TagIconSize = 36;
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
     private const float PanelGap = 12;
 
-    private readonly Dictionary<Player, HBoxContainer> _tags = new();
+    private readonly Dictionary<Player, PanelContainer> _tags = new();
     private readonly Dictionary<Player, string> _tagSignatures = new();
     private readonly PanelContainer _panel = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly VBoxContainer _panelBox = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -106,26 +110,52 @@ public partial class CoopView : Control
         string signature = string.Join("|", tags.Select(t => t.Text + (t.Muted ? "~" : "")));
         if (_tagSignatures.GetValueOrDefault(p) == signature && _tags.ContainsKey(p)) return;
         _tagSignatures[p] = signature;
-        if (!_tags.TryGetValue(p, out var row))
+        if (!_tags.TryGetValue(p, out var bubble))
         {
-            row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            row.AddThemeConstantOverride("separation", 8);
-            _tags[p] = row;
-            AddChild(row);
+            bubble = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+            bubble.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+            {
+                BgColor = new Color("#14100B", 0.78f),
+                CornerRadiusTopLeft = 18, CornerRadiusTopRight = 18, CornerRadiusBottomLeft = 18, CornerRadiusBottomRight = 18,
+                ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6,
+            });
+            var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            icons.AddThemeConstantOverride("separation", 6);
+            bubble.AddChild(icons);
+            _tags[p] = bubble;
+            AddChild(bubble);
         }
+        var row = (HBoxContainer)bubble.GetChild(0);
         foreach (var child in row.GetChildren()) { row.RemoveChild(child); child.QueueFree(); }
         foreach (var tag in tags)
-        {
-            var label = UiStyle.MakeLabel(TagFont, tag.Muted ? UiStyle.Muted : UiStyle.Cream);
-            label.Text = tag.Text;
-            row.AddChild(label);
-        }
-        row.ResetSize();
+            row.AddChild(new TextureRect
+            {
+                Texture = IconOf(tag.Effect, p),
+                TooltipText = tag.Text,
+                CustomMinimumSize = new Vector2(TagIconSize, TagIconSize),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Stop, // needed for the tooltip
+                Modulate = new Color(1, 1, 1, tag.Muted ? 0.4f : 1),
+            });
+        bubble.ResetSize();
     }
 
-    private void PlaceTags(HBoxContainer row, NCreature? node)
+    /// <summary>The game's own art: power icons for debuffs, strength and draw, the combat block icon, the teammate's energy icon.</summary>
+    private static Texture2D? IconOf(CardEffect effect, Player p) => effect switch
     {
-        row.Visible = node != null && row.GetChildCount() > 0 && node.IsVisibleInTree();
+        CardEffect.Vulnerable => ModelDb.Power<VulnerablePower>().Icon,
+        CardEffect.Weak => ModelDb.Power<WeakPower>().Icon,
+        CardEffect.Strength => ModelDb.Power<StrengthPower>().Icon,
+        CardEffect.Block => ResourceLoader.Load<Texture2D>(ImageHelper.GetImagePath("ui/combat/block.png"), null, ResourceLoader.CacheMode.Reuse),
+        CardEffect.Energy => ResourceLoader.Load<Texture2D>(p.Character.CardPool.EnergyIconPath, null, ResourceLoader.CacheMode.Reuse),
+        CardEffect.Cards => ModelDb.Power<DrawCardsNextTurnPower>().Icon,
+        _ => null,
+    };
+
+    private void PlaceTags(PanelContainer row, NCreature? node)
+    {
+        row.Visible = node != null && ((HBoxContainer)row.GetChild(0)).GetChildCount() > 0 && node.IsVisibleInTree();
         if (node == null) return;
         row.Position = node.GetTopOfHitbox() - GlobalPosition - new Vector2(row.Size.X / 2, row.Size.Y + TagGap);
     }
@@ -134,14 +164,15 @@ public partial class CoopView : Control
     {
         var hand = Hand(p);
         int energy = p.PlayerCombatState!.Energy;
+        int gold = p.Gold;
         string name = PlayerName(p);
-        string signature = $"{Loc.Language}|{p.NetId}|{name}|{energy}|{string.Join(";", hand.Select(c => $"{c.Title}/{c.Cost}"))}";
+        string signature = $"{Loc.Language}|{p.NetId}|{name}|{energy}|{gold}|{string.Join(";", hand.Select(c => $"{c.Title}/{c.Cost}"))}";
         if (signature == _panelSignature) return;
         _panelSignature = signature;
         foreach (var child in _panelBox.GetChildren()) { _panelBox.RemoveChild(child); child.QueueFree(); }
 
         var header = UiStyle.MakeLabel(TagFont, UiStyle.Gold);
-        header.Text = Loc.F("SPIREHELPER.ui.coop_header", ("name", name), ("n", energy));
+        header.Text = Loc.F("SPIREHELPER.ui.coop_header", ("name", name), ("n", energy), ("gold", gold));
         _panelBox.AddChild(header);
         if (hand.Count == 0)
         {
