@@ -27,4 +27,5 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowRareCardChance { get; set; } = true;
     public static bool ShowUnknownRoomOdds { get; set; } = true;
     public static bool ShowRestHeal { get; set; } = true;
+    public static bool ShowIntentDebuffs { get; set; } = true;
 }

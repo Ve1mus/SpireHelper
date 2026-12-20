@@ -3,10 +3,10 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Runs;
@@ -25,7 +25,7 @@ public partial class CoopView : Control
 {
     private const double RefreshSeconds = 0.25;
     private const int TagFont = 18;
-    private const float TagIconSize = 36;
+    private const float TagIconSize = 48;
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
     private const float PanelGap = 12;
@@ -112,45 +112,59 @@ public partial class CoopView : Control
         _tagSignatures[p] = signature;
         if (!_tags.TryGetValue(p, out var bubble))
         {
+            // A thought cloud: a rounded slate panel (the game's tooltip colours) with two trailing dots toward the head.
             bubble = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-            bubble.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-            {
-                BgColor = new Color("#14100B", 0.78f),
-                CornerRadiusTopLeft = 18, CornerRadiusTopRight = 18, CornerRadiusBottomLeft = 18, CornerRadiusBottomRight = 18,
-                ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6,
-            });
+            bubble.AddThemeStyleboxOverride("panel", CloudStyle(40, 18, 10));
             var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            icons.AddThemeConstantOverride("separation", 6);
+            icons.AddThemeConstantOverride("separation", 10);
             bubble.AddChild(icons);
+            // The container sizes its children, so the dots live in a free-layout overlay that spans the content area.
+            var trail = new Control { MouseFilter = MouseFilterEnum.Ignore };
+            foreach (var (size, offset) in new[] { (16f, new Vector2(-6, 14)), (9f, new Vector2(-16, 34)) })
+            {
+                var dot = new Panel { MouseFilter = MouseFilterEnum.Ignore, Size = new Vector2(size, size), Position = offset };
+                dot.AddThemeStyleboxOverride("panel", CloudStyle(size / 2, 0, 0));
+                trail.AddChild(dot);
+            }
+            bubble.AddChild(trail);
             _tags[p] = bubble;
             AddChild(bubble);
         }
         var row = (HBoxContainer)bubble.GetChild(0);
         foreach (var child in row.GetChildren()) { row.RemoveChild(child); child.QueueFree(); }
         foreach (var tag in tags)
-            row.AddChild(new TextureRect
+        {
+            var power = PowerOf(tag.Effect);
+            var icon = new TextureRect
             {
-                Texture = IconOf(tag.Effect, p),
-                TooltipText = tag.Text,
+                Texture = power.Icon,
                 CustomMinimumSize = new Vector2(TagIconSize, TagIconSize),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                MouseFilter = MouseFilterEnum.Stop, // needed for the tooltip
+                MouseFilter = MouseFilterEnum.Stop,
                 Modulate = new Color(1, 1, 1, tag.Muted ? 0.4f : 1),
-            });
+            };
+            // The game's own power tip (icon, name, description), like hovering the power on a creature.
+            icon.MouseEntered += () => NHoverTipSet.CreateAndShow(icon, power.HoverTips)?.SetAlignmentBelow(icon.GlobalPosition + new Vector2(0, icon.Size.Y + 8));
+            icon.MouseExited += () => NHoverTipSet.Remove(icon);
+            icon.TreeExiting += () => NHoverTipSet.Remove(icon);
+            row.AddChild(icon);
+        }
         bubble.ResetSize();
     }
 
-    /// <summary>The game's own art: power icons for debuffs, strength and draw, the combat block icon, the teammate's energy icon.</summary>
-    private static Texture2D? IconOf(CardEffect effect, Player p) => effect switch
+    private static PowerModel PowerOf(CardEffect effect) =>
+        effect == CardEffect.Weak ? ModelDb.Power<WeakPower>() : ModelDb.Power<VulnerablePower>();
+
+    private static StyleBoxFlat CloudStyle(float radius, int marginX, int marginY) => new()
     {
-        CardEffect.Vulnerable => ModelDb.Power<VulnerablePower>().Icon,
-        CardEffect.Weak => ModelDb.Power<WeakPower>().Icon,
-        CardEffect.Strength => ModelDb.Power<StrengthPower>().Icon,
-        CardEffect.Block => ResourceLoader.Load<Texture2D>(ImageHelper.GetImagePath("ui/combat/block.png"), null, ResourceLoader.CacheMode.Reuse),
-        CardEffect.Energy => ResourceLoader.Load<Texture2D>(p.Character.CardPool.EnergyIconPath, null, ResourceLoader.CacheMode.Reuse),
-        CardEffect.Cards => ModelDb.Power<DrawCardsNextTurnPower>().Icon,
-        _ => null,
+        BgColor = new Color("#17222C", 0.92f),
+        BorderColor = new Color("#8FA7B8"),
+        BorderWidthTop = 2, BorderWidthBottom = 2, BorderWidthLeft = 2, BorderWidthRight = 2,
+        CornerRadiusTopLeft = (int)radius, CornerRadiusTopRight = (int)radius,
+        CornerRadiusBottomLeft = (int)radius, CornerRadiusBottomRight = (int)radius,
+        ContentMarginLeft = marginX, ContentMarginRight = marginX, ContentMarginTop = marginY, ContentMarginBottom = marginY,
+        ShadowSize = 3, ShadowColor = new Color(0, 0, 0, 0.5f),
     };
 
     private void PlaceTags(PanelContainer row, NCreature? node)

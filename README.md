@@ -13,6 +13,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
 - With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere. The card is played the normal way, on that enemy.
 - End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
+- Hover an enemy's debuff, status or card-debuff intent to see which debuff or status card it will apply (Weak, Frail, Dazed, Slimed and so on), using the game's own tips under the usual intent tip.
 
 **Deck**
 - Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
@@ -20,7 +21,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Co-op**
 - Hover a teammate to see their hand, energy and gold.
-- Above each teammate, in a bubble: game icons for the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw. An icon is dimmed when the teammate cannot afford the card; hover an icon for its name.
+- A thought cloud above a teammate who holds a Vulnerable or Weak card, with the game's icon for that debuff. The icon is dimmed when they cannot afford the card; hover it for the game's description.
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 
 **Map**

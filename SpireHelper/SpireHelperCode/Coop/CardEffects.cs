@@ -9,8 +9,7 @@ namespace SpireHelper.SpireHelperCode.Coop;
 /// <summary>
 /// The single place that maps a game card to <see cref="CardEffect"/> tags.
 /// Enemy target (AnyEnemy/AllEnemies/RandomEnemy): Vulnerable/Weak from PowerVar&lt;VulnerablePower/WeakPower&gt;.
-/// Ally target (AnyAlly/AllAllies/AnyPlayer, i.e. multiplayer cards): Strength from PowerVar&lt;StrengthPower&gt;,
-/// Block from GainsBlock, Energy from EnergyVar, Cards from CardsVar. Unplayable cards give nothing.
+/// Unplayable cards give nothing.
 /// </summary>
 public static class CardEffects
 {
@@ -29,9 +28,6 @@ public static class CardEffects
         ["Uppercut"] = CardEffect.Weak | CardEffect.Vulnerable,
     };
 
-    // Ally-target cards whose block goes to the caster, not the ally.
-    private static readonly HashSet<string> BlockStaysWithOwner = new() { "Intercept", "Mimic" };
-
     public static CardEffect Of(CardModel card)
     {
         if (card.Keywords.Contains(CardKeyword.Unplayable)) return CardEffect.None;
@@ -49,12 +45,6 @@ public static class CardEffects
                 if (powers.Contains(typeof(VulnerablePower))) effects |= CardEffect.Vulnerable;
                 if (powers.Contains(typeof(WeakPower))) effects |= CardEffect.Weak;
                 effects |= EnemyDebuffsWithoutPowerVar.GetValueOrDefault(id);
-                break;
-            case TargetType.AnyAlly or TargetType.AllAllies or TargetType.AnyPlayer:
-                if (powers.Contains(typeof(StrengthPower))) effects |= CardEffect.Strength;
-                if (card.GainsBlock && !BlockStaysWithOwner.Contains(id)) effects |= CardEffect.Block;
-                if (card.DynamicVars.Values.Any(v => v is EnergyVar)) effects |= CardEffect.Energy;
-                if (card.DynamicVars.Values.Any(v => v is CardsVar)) effects |= CardEffect.Cards;
                 break;
         }
         return effects;
