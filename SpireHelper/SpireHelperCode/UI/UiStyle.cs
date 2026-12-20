@@ -18,6 +18,9 @@ public static class UiStyle
     public static readonly Color Cost = new("#6FB6E8");
     public static readonly Color Outline = new("#1A1208");
     private static readonly Color BadgeMuted = new("#CEC1A8");
+    /// <summary>Map tooltip: dark ink on light parchment, like the map itself.</summary>
+    public static readonly Color Ink = new("#2A1E12");
+    public static readonly Color InkHighlight = new("#8A2BB0");
 
     public static Label MakeLabel(int size, Color color)
     {
@@ -35,8 +38,8 @@ public static class UiStyle
     public static void Paint(Label label, Color color) => label.AddThemeColorOverride("font_color", color);
 
     /// <summary>Adds a mouse-transparent, content-sized panel and measures it using the inherited UI theme.</summary>
-    public static PanelContainer AddBadge(Control owner, string name, string text, HintTone tone, float maxWidth,
-        string? detail = null)
+    public static PanelContainer AddBadge(Control owner, string name, string? text, HintTone tone, float maxWidth,
+        string? detail = null, Control? top = null)
     {
         bool tooltip = tone == HintTone.Map;
         var (ink, fill, rim) = tone switch
@@ -44,7 +47,7 @@ public static class UiStyle
             HintTone.Priority => (Gold, new Color("#302014"), new Color("#CA9A50")),
             HintTone.InBuild => (Cream, new Color("#282219"), new Color("#927341")),
             HintTone.OffBuild => (BadgeMuted, new Color("#22201D"), new Color("#6C6356")),
-            HintTone.Map => (Cream, new Color("#241B13"), new Color("#A5814D")),
+            HintTone.Map => (Ink, new Color("#E9DDBF"), new Color("#7A5A32")),
             _ => (Cream, new Color("#282219"), new Color("#705C3E")),
         };
         int paddingX = tooltip ? 12 : 9;
@@ -77,8 +80,9 @@ public static class UiStyle
         panel.AddChild(rows);
         owner.AddChild(panel);
 
-        AddRow(text, tooltip ? 20 : 22, ink);
-        if (detail != null) AddRow(detail, tooltip ? 20 : 19, tooltip ? Cream : BadgeMuted);
+        if (top != null) rows.AddChild(top);
+        if (text != null) AddRow(text, tooltip ? 20 : 22, ink);
+        if (detail != null) AddRow(detail, tooltip ? 20 : 19, tooltip ? Ink : BadgeMuted);
         panel.ResetSize();
         return panel;
 
@@ -87,7 +91,7 @@ public static class UiStyle
             var label = MakeLabel(size, color);
             label.Text = line;
             label.HorizontalAlignment = tooltip ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-            label.AddThemeConstantOverride("outline_size", 1);
+            label.AddThemeConstantOverride("outline_size", tooltip ? 0 : 1);
             rows.AddChild(label);
 
             float width = Math.Max(1f, maxWidth - paddingX * 2);

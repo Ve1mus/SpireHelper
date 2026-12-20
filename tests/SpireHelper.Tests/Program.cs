@@ -26,6 +26,7 @@ static void TestTags()
     };
     var tags = TeammateTags.Build(all, 3, TestLoc.Rus);
     Same("Уязв.,Слаб.,Сила,Броня,Энергия,Карты", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
+    Same("Vulnerable,Weak,Strength,Block,Energy,Cards", string.Join(",", tags.Select(t => t.Effect)), "tags: effects");
     Check(tags.All(t => !t.Muted), "tags: all affordable");
 
     // Muted only when every card giving the tag is unaffordable.
@@ -221,11 +222,16 @@ static void TestMapPaths_NoChildren()
     Same(default(PathCounts), MapCounts(new MapNode("boss", MapRoom.Other)), "leaf other");
 }
 
-static void TestMapPaths_Format()
+static void TestMapPaths_Rows()
 {
-    Same("Элитки 3 \u00b7 Костры 2 \u00b7 Магазины 1 \u00b7 ? 4 \u00b7 Сундуки 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1), TestLoc.Rus), "all");
-    Same("Костры 2 \u00b7 ? 4", MapPaths.Format(new PathCounts(0, 2, 0, 4, 0), TestLoc.Rus), "zeros omitted");
-    Check(MapPaths.Format(default, TestLoc.Rus) == null, "all zero shows nothing");
+    var best = MapPaths.BestOf(new[] { new PathCounts(2, 1, 0, 3, 0), new PathCounts(1, 2, 0, 3, 0) });
+    Same(new PathCounts(2, 2, 0, 3, 0), best, "best: per-type maxima");
+    Same(default(PathCounts), MapPaths.BestOf(Array.Empty<PathCounts>()), "best: no options");
+    var rows = MapPaths.Rows(new PathCounts(2, 1, 0, 3, 0), best);
+    Same("Elite,RestSite,Shop,Unknown,Treasure", string.Join(",", rows.Select(r => r.Room)), "rows: order");
+    Same("2,1,0,3,0", string.Join(",", rows.Select(r => r.Count)), "rows: counts");
+    Same("True,False,False,True,False", string.Join(",", rows.Select(r => r.Best)), "rows: best only when equal to the max");
+    Check(MapPaths.Rows(new PathCounts(5, 0, 0, 0, 0), default).All(r => !r.Best), "rows: nothing travelable, nothing best");
 }
 
 static ArchetypeData TestData() => ArchetypeData.Parse("""
@@ -273,23 +279,23 @@ static void TestArch_ThresholdAndTie()
 static void TestArch_RecommendTexts()
 {
     var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP"); // poison, 3 cards, score 5
-    Same("★ Яд · у тебя 3", path.Recommend("BOUNCING_FLASK")?.Text, "path card");
+    Same("★ Яд в бокале · у тебя 3", path.Recommend("BOUNCING_FLASK")?.Text, "path card");
     Same(RecColor.Gold, path.Recommend("BOUNCING_FLASK")!.Color, "path card color");
     Same(1, path.Recommend("BOUNCING_FLASK")!.Stars, "path card stars");
-    Same("★★ Яд — приоритет", path.Recommend("BLUR")?.Text, "priority-only card (not in cards)");
-    Same("★★ Яд — приоритет", path.Recommend("CATALYST")?.Text, "priority beats plain path card");
+    Same("★★ Яд в бокале — приоритет", path.Recommend("BLUR")?.Text, "priority-only card (not in cards)");
+    Same("★★ Яд в бокале — приоритет", path.Recommend("CATALYST")?.Text, "priority beats plain path card");
     Same(2, path.Recommend("BLUR")!.Stars, "priority stars");
-    Same("мимо сборки (Заточки)", path.Recommend("BLADE_DANCE")?.Text, "off-path card");
+    Same("мимо сборки (Перо в бок)", path.Recommend("BLADE_DANCE")?.Text, "off-path card");
     Same(RecColor.Muted, path.Recommend("BLADE_DANCE")!.Color, "off-path color");
     Same(0, path.Recommend("BLADE_DANCE")!.Stars, "off-path stars");
     Check(path.Recommend("STRIKE") == null, "card not in table");
     // Backflip is in both archetypes; on the poison path it is a path card.
-    Same("★ Яд · у тебя 3", path.Recommend("BACKFLIP")?.Text, "shared card goes to the path");
+    Same("★ Яд в бокале · у тебя 3", path.Recommend("BACKFLIP")?.Text, "shared card goes to the path");
 
     var none = Silent("BLADE_DANCE"); // no path yet
-    Same("Заточки · у тебя 1", none.Recommend("CLOAK_AND_DAGGER")?.Text, "other archetype, no path");
+    Same("Перо в бок · у тебя 1", none.Recommend("CLOAK_AND_DAGGER")?.Text, "other archetype, no path");
     Same(RecColor.Cream, none.Recommend("CLOAK_AND_DAGGER")!.Color, "no-path color");
-    Same("Яд", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
+    Same("Яд в бокале", none.Recommend("DEADLY_POISON")?.Text, "no-path, zero owned");
     Check(none.Recommend("BLUR") == null, "priority-only card without a fired rule");
 }
 
@@ -298,7 +304,7 @@ static void TestArch_PriorityNeedsMin()
     // 2 poison cards: rule (min 3) not fired.
     Check(Silent("DEADLY_POISON", "NOXIOUS_FUMES").Recommend("BLUR") == null, "rule below min");
     // 3 poison cards but no path (support only): rule fires.
-    Same("★★ Яд — приоритет", Silent("CATALYST", "BACKFLIP", "DEADLY_POISON").Recommend("BLUR")?.Text, "rule at min");
+    Same("★★ Яд в бокале — приоритет", Silent("CATALYST", "BACKFLIP", "DEADLY_POISON").Recommend("BLUR")?.Text, "rule at min");
 }
 
 static void TestArch_InDeck()
@@ -320,7 +326,7 @@ static void TestArch_UpgradePicks()
 static void TestArch_Relic()
 {
     var path = Silent("DEADLY_POISON", "NOXIOUS_FUMES");
-    Same("★ усиливает Яд", path.RecommendRelic("SNECKO_SKULL")?.Text, "relic of the path");
+    Same("★ усиливает Яд в бокале", path.RecommendRelic("SNECKO_SKULL")?.Text, "relic of the path");
     Check(path.RecommendRelic("KUNAI") == null, "relic of another archetype");
     Check(Silent("BLADE_DANCE").RecommendRelic("KUNAI") == null, "no path, no relic hint");
 }
@@ -337,7 +343,6 @@ static void TestArch_RealFile()
 static void TestLoc_English()
 {
     var en = TestLoc.Eng;
-    Same("Elites 3 \u00b7 Rest sites 2 \u00b7 Shops 1 \u00b7 ? 4 \u00b7 Chests 1", MapPaths.Format(new PathCounts(3, 2, 1, 4, 1), en), "en map");
     Same("DEATH (Doom)", HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false, en).Warning, "en doom");
     Same("Vuln.,Weak,Strength,Block,Energy,Cards", string.Join(",", TeammateTags.Build(new[]
         { new TagCard(CardEffect.Vulnerable | CardEffect.Weak | CardEffect.Strength | CardEffect.Block | CardEffect.Energy | CardEffect.Cards, 0) }, 3, en).Select(t => t.Text)), "en tags");
@@ -366,7 +371,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(91, eng.Count, "key count");
+    Same(86, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -484,7 +489,7 @@ TestEnemyDamageLabel();
 TestMapPaths_ForkMaximisesEachTypeSeparately();
 TestMapPaths_Chain();
 TestMapPaths_NoChildren();
-TestMapPaths_Format();
+TestMapPaths_Rows();
 TestDeck_Counts();
 TestDeck_Empty();
 TestTags();

@@ -19,12 +19,12 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Card rewards show a framed build hint below the card, with distinct styles for priority, in-build, and off-build picks. Shop cards show the same badge below the price. Cards you already own show `In deck: N`. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. On the upgrade screen (rest site smith, events), a line at the top names up to three cards of your build worth upgrading. Builds cover all six characters. The mod detects your archetype from the cards in your deck using [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
 
 **Co-op**
-- Hover a teammate to see their hand and energy.
-- Above each teammate: the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw.
+- Hover a teammate to see their hand, energy and gold.
+- Above each teammate, in a bubble: game icons for the useful cards in their hand — Vulnerable, Weak, Strength, Block, Energy, Card draw. An icon is dimmed when the teammate cannot afford the card; hover an icon for its name.
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 
 **Map**
-- Hover a map node to see a framed tooltip with the most elites, rest sites, shops, unknown rooms and chests you can visit on a single path from it to the boss.
+- Hover a map node to see a framed tooltip with a column of the map icons (elite, rest site, shop, unknown, chest) and the most of each you can visit on a single path from it to the boss. The count is gold when it is the best among the nodes you can enter next; a zero is dimmed.
 - On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
 - On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`, and of at least one rare card in the reward, e.g. `Rare card chance: 6%`.
 - On an unknown room you can enter next: the odds of what it turns into, e.g. `Enemy 10% · Shop 3% · Treasure 2% · Event 85%`.

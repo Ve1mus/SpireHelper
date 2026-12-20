@@ -23,14 +23,14 @@
 
 [h2]Co-op[/h2]
 [list]
-[*]Hover a teammate to see their hand and energy.
-[*]Tags above teammates for useful cards in their hand: Vulnerable, Weak, Strength, Block, Energy, Draw.
+[*]Hover a teammate to see their hand, energy and gold.
+[*]Above each teammate, in a bubble: game icons for useful cards in their hand (Vulnerable, Weak, Strength, Block, Energy, Draw). An icon is dimmed when the card is unaffordable; hover it for the name.
 [*]Teammates' potions next to their name in the player list; hover one to see what it does.
 [/list]
 
 [h2]Map[/h2]
 [list]
-[*]Hover a node to see a framed tooltip with the most elites, rest sites, shops, unknown rooms and chests on one path from it to the boss.
+[*]Hover a node to see a framed tooltip with a column of map icons (elite, rest site, shop, unknown, chest) and the most of each on one path from it to the boss. A count is gold when it is the best among the nodes you can enter next; a zero is dimmed.
 [*]On a shop node: the card removal price. On a fight or elite node: the potion and rare card chances.
 [*]On an unknown room you can enter next: what it may turn into, with odds.
 [*]On a rest site: how much resting heals.
@@ -69,14 +69,14 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
 [h2]Кооп[/h2]
 [list]
-[*]Навёл на союзника — видишь его руку и энергию.
-[*]Над союзником — полезные карты в его руке: Уязвимость, Слабость, Сила, Броня, Энергия, Добор.
+[*]Навёл на союзника — видишь его руку, энергию и золото.
+[*]Над союзником в пузыре — иконки полезных карт в его руке: Уязвимость, Слабость, Сила, Броня, Энергия, Добор. Иконка приглушена, если карту не хватает энергии разыграть; наведи, чтобы увидеть название.
 [*]Зелья союзника — рядом с его ником в списке игроков; наведи, чтобы увидеть, что делает зелье.
 [/list]
 
 [h2]Карта[/h2]
 [list]
-[*]При наведении на точку появляется подсказка в рамке с максимумом элиток, костров, магазинов, неизвестных комнат и сундуков на одном пути до босса.
+[*]При наведении на точку появляется подсказка в рамке: колонка иконок карты (элитка, костёр, магазин, неизвестная комната, сундук) и максимум каждого на одном пути до босса. Число золотое, если это лучшее среди точек, куда можно пойти дальше; нули приглушены.
 [*]На точке магазина — цена удаления карты. На точке боя или элитки — шанс зелья и редкой карты.
 [*]На неизвестной комнате, куда можно пойти следующим ходом, — во что она может превратиться, с шансами.
 [*]На костре — сколько вылечит отдых.
