@@ -1,8 +1,14 @@
 {
   "title": "SpireHelper — combat, deck, co-op and map hints",
   "visibility": "public",
-  "changeNote": "v0.4.0 — framed hint badges on card rewards, in the shop, on relics, the upgrade line and the map tooltip (gold: priority, bronze: in build, grey: off build); shop card build hint always visible, larger and outlined; HP forecast counts Osty (it takes unblocked attack damage first, also when summoned onto an ally); teammates' potions next to their name in the player list, hover to see what a potion does / подсказки в рамках на наградах, в магазине, на реликвиях, в строке улучшения и на карте (золото — приоритет, бронза — в сборку, серый — не в сборку); подсказка сборки на карте в магазине видна всегда, крупнее и с обводкой; прогноз здоровья учитывает Костю (он первым принимает урон атак сквозь броню, и когда призван союзнику); зелья союзника рядом с его ником в списке игроков, наведи — увидишь, что делает зелье",
-  "tags": ["QoL", "Utility", "Multiplayers"],
-  "dependencies": [3737335127],
+  "changeNote": "v0.5.0 — map tooltip redrawn: the game's room icons with counts on light parchment, the best count among your next nodes highlighted, zeros faded; hover an enemy's debuff/status intent to see which debuff or status card it applies; co-op: a thought cloud above a teammate holding a Vulnerable or Weak card (game icons, dimmed if unaffordable), teammate's gold in the hover panel, potion tooltips now work for every potion; fun Russian archetype names. Also in v0.4.0: framed hint badges on card rewards, in the shop, on relics, the upgrade line and the map (gold: priority, bronze: in build, grey: off build); shop card build hint always visible; HP forecast counts Osty, also when summoned onto an ally; teammates' potions next to their name / подсказка на карте перерисована: иконки комнат из игры с числами на светлом пергаменте, лучшее число среди следующих точек выделено, нули бледные; наведи на намерение врага «дебаф»/«статус» — увидишь, какой дебаф или статус-карту он наложит; кооп: облако мыслей над союзником с картой Уязвимости или Слабости (иконки игры, бледные, если не хватает энергии), золото союзника в панели при наведении, подсказка работает на каждом зелье союзника; смешные русские названия архетипов (Костян команды, Перо в бок, Отморозок…). Также в v0.4.0: подсказки в рамках на наградах, в магазине, на реликвиях, в строке улучшения и на карте (золото — приоритет, бронза — в сборку, серый — не в сборку); подсказка сборки в магазине видна всегда; прогноз здоровья учитывает Костю, и когда он призван союзнику; зелья союзника рядом с его ником",
+  "tags": [
+    "QoL",
+    "Utility",
+    "Multiplayers"
+  ],
+  "dependencies": [
+    3737335127
+  ],
   "contentDescriptors": []
 }
