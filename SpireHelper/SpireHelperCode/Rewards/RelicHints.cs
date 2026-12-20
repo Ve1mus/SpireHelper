@@ -16,7 +16,7 @@ using SpireHelper.SpireHelperCode.UI;
 namespace SpireHelper.SpireHelperCode.Rewards;
 
 /// <summary>
-/// "★ усиливает Яд" next to a relic you are offered, and the build hint above a card for sale. All offering screens (relic reward, chest, shop, boss relic choice)
+/// "★ усиливает Яд" next to a relic you are offered. All offering screens (relic reward, chest, shop, boss relic choice)
 /// show the relic's hover tip through NHoverTipSet.CreateAndShow / Remove with the holder as owner, so one pair of
 /// patches covers them and the hint lives exactly as long as the tip.
 /// </summary>
@@ -39,12 +39,9 @@ public static class RelicHint
     public static void Show(Control owner)
     {
         Hide(owner);
-        // Shop cards show their tip through the same call, so they get the card hint here.
-        var shopCard = (owner as NMerchantCard)?.Entry is MerchantCardEntry { CreationResult.Card: var card } ? card : null;
-        var relic = shopCard == null ? OfferedRelic(owner) : null;
-        if (shopCard == null && relic == null) return;
-        var archetypes = ArchetypeStore.ForMe();
-        var label = ArchetypeStore.MakeLabel(shopCard != null ? archetypes?.Recommend(shopCard.Id.Entry) : archetypes?.RecommendRelic(relic!.Id.Entry), 22);
+        var relic = OfferedRelic(owner);
+        if (relic == null) return;
+        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.RecommendRelic(relic.Id.Entry), 22);
         if (label == null) return;
         label.Name = NodeName;
         // Reward rows stack vertically: put the hint to the right (the tip opens to the left). Relic icons: above.
@@ -52,12 +49,6 @@ public static class RelicHint
             ? new Vector2(owner.Size.X + 12, (owner.Size.Y - label.Size.Y) / 2)
             : new Vector2((owner.Size.X - label.Size.X) / 2, -label.Size.Y - 8);
         owner.AddChild(label);
-        // Shop cards: under the price, where nothing else is drawn.
-        if (shopCard != null && owner.GetNodeOrNull<Control>("%CostLabel") is { } cost)
-        {
-            var r = cost.GetGlobalRect();
-            label.GlobalPosition = new Vector2(r.GetCenter().X - label.Size.X / 2, r.End.Y + 2);
-        }
     }
 
     public static void Hide(Control owner) => ArchetypeStore.RemoveLabel(owner, NodeName);
@@ -96,5 +87,38 @@ public static class EventRelicHintPatch
         var hint = $"   [color=#{UiStyle.Gold.ToHtml(false)}]{rec.Text}[/color]";
         var lineEnd = text.Text.IndexOf('\n');
         text.Text = lineEnd < 0 ? text.Text + hint : text.Text.Insert(lineEnd, hint);
+    }
+}
+
+/// <summary>
+/// Build hint under the price of every card for sale, shown all the time (not only on hover). UpdateVisual runs when
+/// the slot is filled and on every entry change (gold, sale, purchase), so the hint follows the deck.
+/// </summary>
+[HarmonyPatch(typeof(NMerchantCard), "UpdateVisual")]
+public static class ShopCardHint
+{
+    private const string NodeName = "SpireHelperShopCardHint";
+
+    public static void Postfix(NMerchantCard __instance)
+    {
+        ArchetypeStore.RemoveLabel(__instance, NodeName);
+        if (__instance.Entry is not MerchantCardEntry { CreationResult.Card: var card }) return;
+        var label = ArchetypeStore.MakeLabel(ArchetypeStore.ForMe()?.Recommend(card.Id.Entry), 26);
+        if (label == null) return;
+        label.Name = NodeName;
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        __instance.AddChild(label);
+        // The price label is laid out after the slot is filled: place the hint next frame, in the slot's own
+        // coordinates so the shop's slide-in animation carries it along.
+        Callable.From(() => Place(__instance, label)).CallDeferred();
+    }
+
+    private static void Place(Control slot, Label label)
+    {
+        if (!GodotObject.IsInstanceValid(label) || slot.GetNodeOrNull<Control>("%CostLabel") is not { } cost) return;
+        var r = cost.GetGlobalRect();
+        var below = slot.GetGlobalTransform().AffineInverse() * new Vector2(r.GetCenter().X, r.End.Y + 2);
+        label.Position = new Vector2(below.X - label.Size.X / 2, below.Y);
     }
 }
