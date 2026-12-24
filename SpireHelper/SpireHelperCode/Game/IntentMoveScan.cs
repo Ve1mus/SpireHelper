@@ -28,11 +28,15 @@ public static class IntentMoveScan
         var found = new List<(Type, bool)>();
         var root = move.DeclaringType;
         while (root?.DeclaringType != null) root = root.DeclaringType;
-        if (root != null) Walk(move, root, new HashSet<MethodBase>(), found, 0);
+        if (root != null) Walk(move, root, new HashSet<MethodBase>(), (code, i) => Visit(code, i, found));
         return found;
     }
 
-    private static void Walk(MethodBase method, Type root, HashSet<MethodBase> seen, List<(Type Type, bool OnTargets)> found, int depth)
+    /// <summary>
+    /// Calls <paramref name="visit"/> for every instruction of the method and of the parts of <paramref name="root"/> it
+    /// reaches (async state machine, lambdas, helper methods).
+    /// </summary>
+    internal static void Walk(MethodBase method, Type root, HashSet<MethodBase> seen, Action<List<CodeInstruction>, int> visit, int depth = 0)
     {
         if (depth > MaxDepth || !seen.Add(method)) return;
         List<CodeInstruction> code;
@@ -41,27 +45,32 @@ public static class IntentMoveScan
         // An async method only builds its state machine; the real body is the machine's MoveNext.
         if (method.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType is { } machine
             && machine.GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) is { } next)
-            Walk(next, root, seen, found, depth + 1);
+            Walk(next, root, seen, visit, depth + 1);
         for (var i = 0; i < code.Count; i++)
         {
-            switch (code[i].operand)
-            {
-                case MethodBase m:
-                    Add(m.DeclaringType, found);
-                    if (m is MethodInfo { IsGenericMethod: true } gm)
-                    {
-                        var onTargets = AppliesToTargets(gm, code, i);
-                        foreach (var a in gm.GetGenericArguments()) Add(a, found, onTargets);
-                    }
-                    if (InScope(m, root)) Walk(m, root, seen, found, depth + 1);
-                    break;
-                case Type t:
-                    Add(t, found);
-                    break;
-                case FieldInfo f:
-                    Add(f.FieldType, found);
-                    break;
-            }
+            visit(code, i);
+            if (code[i].operand is MethodBase m && InScope(m, root)) Walk(m, root, seen, visit, depth + 1);
+        }
+    }
+
+    private static void Visit(List<CodeInstruction> code, int i, List<(Type Type, bool OnTargets)> found)
+    {
+        switch (code[i].operand)
+        {
+            case MethodBase m:
+                Add(m.DeclaringType, found);
+                if (m is MethodInfo { IsGenericMethod: true } gm)
+                {
+                    var onTargets = AppliesToTargets(gm, code, i);
+                    foreach (var a in gm.GetGenericArguments()) Add(a, found, onTargets);
+                }
+                break;
+            case Type t:
+                Add(t, found);
+                break;
+            case FieldInfo f:
+                Add(f.FieldType, found);
+                break;
         }
     }
 

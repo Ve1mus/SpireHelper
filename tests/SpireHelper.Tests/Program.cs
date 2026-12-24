@@ -16,27 +16,37 @@ static void TestSmoke() => Check(true, "smoke");
 
 static void TestTags()
 {
-    var none = Array.Empty<TagCard>();
-    Check(TeammateTags.Build(none, 3, TestLoc.Rus).Count == 0, "tags: empty hand");
+    const string V = "VULNERABLE", W = "WEAK", A = "ANKLE";
+    var first = new[] { V, W };
+    TagCard Card(int cost, params string[] effects) => new(effects, cost);
+    IReadOnlyList<Tag> Tags(int energy, params TagCard[] hand) => TeammateTags.Build(hand, energy, first);
 
-    var all = new[] { new TagCard(CardEffect.Weak | CardEffect.Vulnerable, 0), new TagCard(CardEffect.None, 5) };
-    var tags = TeammateTags.Build(all, 3, TestLoc.Rus);
-    Same("Уязв.,Слаб.", string.Join(",", tags.Select(t => t.Text)), "tags: fixed order, no duplicates");
-    Same("Vulnerable,Weak", string.Join(",", tags.Select(t => t.Effect)), "tags: effects");
-    Check(tags.All(t => !t.Muted), "tags: all affordable");
-    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.None, 0) }, 3, TestLoc.Rus).Count == 0, "tags: no debuff card, no cloud");
+    Check(Tags(3).Count == 0, "tags: empty hand");
+    Check(Tags(3, Card(0)).Count == 0, "tags: no debuff card, no cloud");
+    Same("VULNERABLE,WEAK,ANKLE", string.Join(",", Tags(3, Card(0, A, W, V), Card(1, W)).Select(t => t.Effect)), "tags: fixed order, no duplicates");
 
     // Muted only when every card giving the tag is unaffordable.
-    var mixed = new[] { new TagCard(CardEffect.Vulnerable, 2), new TagCard(CardEffect.Vulnerable, 1), new TagCard(CardEffect.Weak, 3) };
-    var m = TeammateTags.Build(mixed, 1, TestLoc.Rus);
-    Check(!m.Single(t => t.Effect == CardEffect.Vulnerable).Muted, "tags: one affordable card keeps tag lit");
-    Check(m.Single(t => t.Effect == CardEffect.Weak).Muted, "tags: only unaffordable card mutes tag");
-    Check(TeammateTags.Build(mixed, 0, TestLoc.Rus).Single(t => t.Effect == CardEffect.Vulnerable).Muted, "tags: both unaffordable mutes");
+    var mixed = new[] { Card(2, V), Card(1, V), Card(3, W) };
+    Check(!Tags(1, mixed).Single(t => t.Effect == V).Muted, "tags: one affordable card keeps tag lit");
+    Check(Tags(1, mixed).Single(t => t.Effect == W).Muted, "tags: only unaffordable card mutes tag");
+    Check(Tags(0, mixed).Single(t => t.Effect == V).Muted, "tags: both unaffordable mutes");
 
     // X-cost (-1) is always affordable; cost equal to energy is affordable.
-    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, -1) }, 0, TestLoc.Rus).Single().Muted, "tags: X cost");
-    Check(!TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 2) }, 2, TestLoc.Rus).Single().Muted, "tags: cost == energy");
-    Check(TeammateTags.Build(new[] { new TagCard(CardEffect.Weak, 3) }, 2, TestLoc.Rus).Single().Muted, "tags: cost > energy");
+    Check(!Tags(0, Card(-1, W)).Single().Muted, "tags: X cost");
+    Check(!Tags(2, Card(2, W)).Single().Muted, "tags: cost == energy");
+    Check(Tags(2, Card(3, W)).Single().Muted, "tags: cost > energy");
+}
+
+static void TestDotForecast()
+{
+    Same(new DotForecast(DotOutcome.None, 0), DotForecast.Compute(20, 0, 0), "dot: nothing applied");
+    Same(new DotForecast(DotOutcome.None, 0), DotForecast.Compute(0, 5, 5), "dot: already dead");
+    Same(new DotForecast(DotOutcome.DiesBeforeActing, 0), DotForecast.Compute(12, 12, 0), "dot: poison equal to HP kills");
+    Same(new DotForecast(DotOutcome.Survives, 1), DotForecast.Compute(13, 12, 0), "dot: one HP short");
+    Same(new DotForecast(DotOutcome.DiesAtTurnEnd, 0), DotForecast.Compute(10, 0, 10), "dot: doom equal to HP kills at turn end");
+    Same(new DotForecast(DotOutcome.DiesAtTurnEnd, 0), DotForecast.Compute(20, 8, 12), "dot: poison brings HP down to doom");
+    Same(new DotForecast(DotOutcome.Survives, 3), DotForecast.Compute(23, 8, 12), "dot: both, not enough");
+    Same(new DotForecast(DotOutcome.DiesBeforeActing, 0), DotForecast.Compute(10, 10, 99), "dot: poison comes before doom");
 }
 
 var pileInput = new[]
@@ -217,6 +227,7 @@ static void TestMapPaths_NoChildren()
 {
     Same(new PathCounts(1, 0, 0, 0, 0), MapCounts(new MapNode("e", MapRoom.Elite)), "leaf elite counts itself");
     Same(default(PathCounts), MapCounts(new MapNode("boss", MapRoom.Other)), "leaf other");
+    Same(new PathCounts(0, 0, 0, 0, 0, 2), MapCounts(new MapNode("m1", MapRoom.Monster, new MapNode("m2", MapRoom.Monster))), "fights");
 }
 
 static void TestMapPaths_Rows()
@@ -225,9 +236,9 @@ static void TestMapPaths_Rows()
     Same(new PathCounts(2, 2, 0, 3, 0), best, "best: per-type maxima");
     Same(default(PathCounts), MapPaths.BestOf(Array.Empty<PathCounts>()), "best: no options");
     var rows = MapPaths.Rows(new PathCounts(2, 1, 0, 3, 0), best);
-    Same("Elite,RestSite,Shop,Unknown,Treasure", string.Join(",", rows.Select(r => r.Room)), "rows: order");
-    Same("2,1,0,3,0", string.Join(",", rows.Select(r => r.Count)), "rows: counts");
-    Same("True,False,False,True,False", string.Join(",", rows.Select(r => r.Best)), "rows: best only when equal to the max");
+    Same("Elite,RestSite,Shop,Unknown,Treasure,Monster", string.Join(",", rows.Select(r => r.Room)), "rows: order");
+    Same("2,1,0,3,0,0", string.Join(",", rows.Select(r => r.Count)), "rows: counts");
+    Same("True,False,False,True,False,False", string.Join(",", rows.Select(r => r.Best)), "rows: best only when equal to the max");
     Check(MapPaths.Rows(new PathCounts(5, 0, 0, 0, 0), default).All(r => !r.Best), "rows: nothing travelable, nothing best");
 }
 
@@ -341,8 +352,7 @@ static void TestLoc_English()
 {
     var en = TestLoc.Eng;
     Same("DEATH (Doom)", HpPreview.Format(DamageEstimate.Compute(5, 0, 0, 20, 15, false), 20, false, en).Warning, "en doom");
-    Same("Vuln.,Weak", string.Join(",", TeammateTags.Build(new[]
-        { new TagCard(CardEffect.Vulnerable | CardEffect.Weak, 0) }, 3, en).Select(t => t.Text)), "en tags");
+    Same("Dies before acting", en("SPIREHELPER.ui.dot_dies_first"), "en dot");
     var path = new Archetypes(TestData(), "SILENT", new[] { "DEADLY_POISON", "NOXIOUS_FUMES", "BACKFLIP" }, en);
     Same("\u2605 Poison \u00b7 you have 3", path.Recommend("BOUNCING_FLASK")?.Text, "en path card");
     Same("\u2605\u2605 Poison \u2014 priority", path.Recommend("BLUR")?.Text, "en priority");
@@ -368,7 +378,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(83, eng.Count, "key count");
+    Same(98, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -447,6 +457,21 @@ static void TestLoc_KeysUsedByCodeExist()
             Check(!System.Text.RegularExpressions.Regex.IsMatch(line.Split("//")[0], "[\u0400-\u04FF]"), $"Cyrillic literal in {Path.GetFileName(f)}: {line.Trim()}");
 }
 
+// Every toggle and settings section has a label, every label a toggle, and every toggle is read by some feature.
+static void TestLoc_Settings()
+{
+    var code = Path.Combine(TestLoc.Root(), "SpireHelper", "SpireHelperCode");
+    string config = File.ReadAllText(Path.Combine(code, "SpireHelperConfig.cs"));
+    var toggles = System.Text.RegularExpressions.Regex.Matches(config, @"static bool (\w+)").Select(m => m.Groups[1].Value).ToList();
+    var sections = System.Text.RegularExpressions.Regex.Matches(config, "ConfigSection\\(\"(\\w+)\"").Select(m => m.Groups[1].Value);
+    var expected = toggles.Concat(sections)
+        .Select(n => $"SPIREHELPER-{System.Text.RegularExpressions.Regex.Replace(n, "(?<!^)([A-Z])", "_$1").ToUpperInvariant()}.title").ToHashSet();
+    var labels = TestLoc.Load("eng").Keys.Where(k => k.StartsWith("SPIREHELPER-")).ToHashSet();
+    Check(expected.SetEquals(labels), $"settings labels: missing [{string.Join(", ", expected.Except(labels))}], extra [{string.Join(", ", labels.Except(expected))}]");
+    string all = string.Concat(Directory.GetFiles(code, "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+    foreach (var toggle in toggles) Check(all.Contains("SpireHelperConfig." + toggle), "toggle is never read: " + toggle);
+}
+
 // Every archetype of the real archetypes.json has a name in every language.
 static void TestLoc_ArchetypeNames()
 {
@@ -490,6 +515,7 @@ TestMapPaths_Rows();
 TestDeck_Counts();
 TestDeck_Empty();
 TestTags();
+TestDotForecast();
 TestArch_ThresholdAndTie();
 TestArch_RecommendTexts();
 TestArch_PriorityNeedsMin();
@@ -506,6 +532,7 @@ TestLoc_English();
 TestLoc_SameKeysInAllLanguages();
 TestLoc_KeysUsedByCodeExist();
 TestLoc_ArchetypeNames();
+TestLoc_Settings();
 Console.WriteLine("ALL PASSED");
 
 record MapNode(string Name, MapRoom Room, params MapNode[] Next);

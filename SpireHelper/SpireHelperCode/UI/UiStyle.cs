@@ -35,6 +35,48 @@ public static class UiStyle
         return label;
     }
 
+    public static TextureRect Icon(Texture2D texture, float size) => new()
+    {
+        Texture = texture,
+        CustomMinimumSize = new Vector2(size, size),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>An icon of the game's UI atlas, e.g. "top_bar/top_bar_heart".</summary>
+    public static Texture2D GameIcon(string name) =>
+        ResourceLoader.Load<Texture2D>($"res://images/atlases/ui_atlas.sprites/{name}.tres", null, ResourceLoader.CacheMode.Reuse);
+
+    public static StyleBoxFlat Box(Color fill, Color rim, int border, int radius, int marginX, int marginY)
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = fill, BorderColor = rim,
+            ContentMarginLeft = marginX, ContentMarginRight = marginX, ContentMarginTop = marginY, ContentMarginBottom = marginY,
+            ShadowSize = 3, ShadowColor = new Color(0, 0, 0, 0.5f),
+        };
+        box.SetBorderWidthAll(border);
+        box.SetCornerRadiusAll(radius);
+        return box;
+    }
+
+    /// <summary>Thought cloud: rounded slate, the game's tooltip colours.</summary>
+    public static StyleBoxFlat Cloud(float radius, int marginX, int marginY) =>
+        Box(new Color("#17222C", 0.92f), new Color("#8FA7B8"), 2, (int)radius, marginX, marginY);
+
+    /// <summary>0..1..0 once per <paramref name="seconds"/>, shared by everything that pulses so it beats together.</summary>
+    public static float Wave(double seconds) => (1 - MathF.Cos((float)(Time.GetTicksMsec() / 1000.0 / seconds * Math.Tau))) / 2;
+
+    /// <summary>Springs a sized control from nothing to full size around its centre.</summary>
+    public static void PopIn(Control control, double seconds = 0.3)
+    {
+        control.PivotOffset = control.Size / 2;
+        control.Scale = Vector2.Zero;
+        control.CreateTween().TweenProperty(control, "scale", Vector2.One, seconds)
+            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+    }
+
     public static void Paint(Label label, Color color) => label.AddThemeColorOverride("font_color", color);
 
     /// <summary>Adds a mouse-transparent, content-sized panel and measures it using the inherited UI theme.</summary>

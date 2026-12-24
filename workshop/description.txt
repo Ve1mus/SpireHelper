@@ -5,19 +5,21 @@
 [h2]Combat[/h2]
 [list]
 [*]Above each enemy: how much it will deal to you this turn ([b]−15[/b], or [b]?[/b] for hidden intents).
-[*]Above your character: HP forecast — [b]88 (−3)[/b] or [b]88 (85)[/b]. Counts block, Osty, poison, burns and other end-of-turn cards, and self-damage. Warns when the turn is lethal.
-[*]Draw pile contents above the energy orb, grouped by cost (contents, not draw order).
-[*]A gold [b]x2[/b] / [b]x3[/b] badge above hand cards that will be played more than once.
-[*]With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere.
-[*]Co-op end-turn guard: if a teammate gives you energy or a card after you ended your turn, the end turn is cancelled; otherwise the button is locked for a second so you don't misclick.
-[*]Hover an enemy's debuff, status or card-debuff intent to see which debuff or status card it will apply (Weak, Frail, Dazed, Slimed...), using the game's own tips.
+[*]Above your character: HP forecast, [b]88 (−3)[/b] or [b]88 (85)[/b], with block, Osty, poison and cards in hand. Warns when the turn is lethal.
+[*]Curses and burns in hand glow red and show what they will cost you (HP, debuff, gold); the screen edges flash when they hit.
+[*]Cards that debuff an enemy show that debuff's icon.
+[*]Poison and Doom: whether the enemy dies before acting, at end of turn, or how much HP is left to go.
+[*]Draw pile contents by cost, above the energy orb.
+[*]A gold [b]x2[/b] / [b]x3[/b] badge above cards that will be played more than once.
+[*]With a single enemy left, attacks don't need aiming. Picking cards from hand confirms itself at the maximum.
+[*]Co-op end-turn guard: if a teammate gives you energy or a card after you ended your turn, the end turn is cancelled.
+[*]Hover an enemy's debuff or status intent to see what exactly it will apply.
 [/list]
 
 [h2]Deck[/h2]
 [list]
 [*]Hold [b]C[/b] for a deck breakdown by type and cost.
-[*]Card and relic rewards, relic choices in events and cards in the shop get a build hint based on the archetype your deck is heading for. Builds for all six characters.
-[*]Card build hints appear in framed badges below reward cards and shop prices, with distinct styles for priority, in-build, and off-build picks.
+[*]Build hints on card and relic rewards, event relics and shop cards, based on the archetype your deck is heading for. All six characters.
 [*]Cards you already own show [b]In deck: N[/b].
 [*]Upgrade screen (rest site, events): up to three cards of your build worth upgrading.
 [/list]
@@ -25,13 +27,13 @@
 [h2]Co-op[/h2]
 [list]
 [*]Hover a teammate to see their hand, energy and gold.
-[*]A thought cloud above a teammate who holds a Vulnerable or Weak card, with the game's icon for that debuff. Dimmed when the card is unaffordable; hover it for the description.
-[*]Teammates' potions next to their name in the player list; hover one to see what it does.
+[*]A thought cloud above a teammate who holds a team-wide debuff (Vulnerable, Weak and others).
+[*]Teammates' potions next to their name, with descriptions.
 [/list]
 
 [h2]Map[/h2]
 [list]
-[*]Hover a node: the game's room icons (elite, rest site, shop, unknown, chest) with the most of each on one path to the boss. The best count among your next nodes is highlighted; zeros are dimmed.
+[*]Hover a node: room icons (elite, rest site, shop, unknown, chest, fight) with the most of each on one path to the boss. The best count is highlighted.
 [*]On a shop node: the card removal price. On a fight or elite node: the potion and rare card chances.
 [*]On an unknown room you can enter next: what it may turn into, with odds.
 [*]On a rest site: how much resting heals.
@@ -39,7 +41,7 @@
 
 Every feature can be turned off in the mod configuration menu. With "shared saves" on, the game keeps using your normal saves instead of the separate modded save folder, as long as no loaded mod affects gameplay.
 
-Works alongside BetterSpire2: both show an HP forecast and an x2 badge, so turn one of them off in either mod.
+Works alongside BetterSpire2: turn off the HP forecast, x2 badge and auto-confirm in one of the two mods.
 
 Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
@@ -52,19 +54,21 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Бой[/h2]
 [list]
 [*]Над каждым врагом — сколько он нанесёт тебе этим ходом ([b]−15[/b], [b]?[/b] если намерение скрыто).
-[*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b]. Учитывает броню, Костю, яд, ожоги и другие карты в руке, самоурон. Предупреждает о смертельном ходе.
-[*]Над энергией — состав стопки добора по стоимости (состав, а не порядок).
-[*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами в руке, которые сыграют больше одного раза.
-[*]Когда остался один враг, атаку не нужно наводить: потяни карту вверх и отпусти где угодно.
-[*]Защита конца хода в коопе: если после конца хода друг дал энергию или карту — конец хода отменяется; иначе кнопка на секунду блокируется от случайного нажатия.
-[*]Наведи на намерение врага «дебаф», «статус» или «дебаф карт» — увидишь, какой дебаф или статусную карту он наложит (родные подсказки игры).
+[*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b], с учётом брони, Кости, яда и карт в руке. Предупреждает о смертельном ходе.
+[*]Проклятия и ожоги в руке светятся красным и показывают, что отнимут (здоровье, дебаф, золото); при срабатывании края экрана вспыхивают.
+[*]На картах с дебафом для врага — иконка этого дебафа.
+[*]Яд и Рок: умрёт ли враг до своего хода, в конце хода или сколько ОЗ ещё не хватает.
+[*]Над энергией — состав стопки добора по стоимости.
+[*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами, которые сыграют больше одного раза.
+[*]Последнего врага не нужно выцеливать. Выбор карт из руки подтверждается сам, когда набран максимум.
+[*]Кооп: если после конца хода друг дал энергию или карту, конец хода отменяется.
+[*]Наведи на намерение врага «дебаф» или «статус» — увидишь, что именно он наложит.
 [/list]
 
 [h2]Колода[/h2]
 [list]
 [*]Держи [b]C[/b] — разбивка колоды по типам и стоимости.
-[*]На наградах, при выборе реликвии на событиях и на картах в магазине — подсказка по сборке, к которой идёт твоя колода. Сборки для всех шести персонажей.
-[*]Под картами награды и ценами в магазине появляются плашки с рамкой. Цвет рамки различает приоритетные карты, карты по сборке и карты мимо сборки.
+[*]Подсказки по сборке на наградах, реликвиях событий и картах в магазине. Все шесть персонажей.
 [*]У карт, которые уже есть, — [b]В колоде: N[/b].
 [*]Экран улучшения (костёр, события) — до трёх карт твоей сборки, которые стоит улучшить.
 [/list]
@@ -72,13 +76,13 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Кооп[/h2]
 [list]
 [*]Навёл на союзника — видишь его руку, энергию и золото.
-[*]Облако мыслей над союзником, у которого в руке карта с Уязвимостью или Слабостью, — с иконкой этого дебафа из игры. Приглушена, если карту не хватает энергии разыграть; наведи, чтобы увидеть описание.
-[*]Зелья союзника — рядом с его ником в списке игроков; наведи, чтобы увидеть, что делает зелье.
+[*]Облако мыслей над союзником с дебафом, полезным всей команде (Уязвимость, Слабость и другие).
+[*]Зелья союзника рядом с его ником, с описаниями.
 [/list]
 
 [h2]Карта[/h2]
 [list]
-[*]Наведи на точку — иконки комнат из игры (элитка, костёр, магазин, неизвестная комната, сундук) и максимум каждой на одном пути до босса. Лучшее число среди следующих точек выделено, нули приглушены.
+[*]Наведи на точку — иконки комнат (элитка, костёр, магазин, неизвестная, сундук, бой) и максимум каждой на одном пути до босса. Лучшее число выделено.
 [*]На точке магазина — цена удаления карты. На точке боя или элитки — шанс зелья и редкой карты.
 [*]На неизвестной комнате, куда можно пойти следующим ходом, — во что она может превратиться, с шансами.
 [*]На костре — сколько вылечит отдых.
@@ -86,6 +90,6 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
 Каждую функцию можно выключить в «Конфигурации модов». С «общими сохранениями» игра пишет в обычные сохранения, а не в отдельную папку для модов, если ни один загруженный мод не меняет геймплей.
 
-Совместим с BetterSpire2: прогноз здоровья и значок x2 есть в обоих модах, выключи их в одном из них.
+Совместим с BetterSpire2: выключи прогноз здоровья, значок x2 и автоподтверждение в одном из модов.
 
 Исходный код (MIT): https://github.com/Ve1mus/SpireHelper

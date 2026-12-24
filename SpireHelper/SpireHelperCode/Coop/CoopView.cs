@@ -1,17 +1,13 @@
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Runs;
 using SpireHelper.SpireHelperCode.Game;
-using SpireHelper.SpireHelperCode.Logic;
 using SpireHelper.SpireHelperCode.UI;
 
 namespace SpireHelper.SpireHelperCode.Coop;
@@ -26,6 +22,7 @@ public partial class CoopView : Control
     private const double RefreshSeconds = 0.25;
     private const int TagFont = 18;
     private const float TagIconSize = 48;
+    private const int MaxTags = 4;
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
     private const float PanelGap = 12;
@@ -58,8 +55,7 @@ public partial class CoopView : Control
 
     public void Update(double delta, CombatState state, bool showTags, bool showHand)
     {
-        var teammates = state.Players
-            .Where(p => !LocalContext.IsMe(p) && p.Creature.IsAlive && p.PlayerCombatState != null).ToList();
+        var teammates = TeammateDebuffs.Teammates(state);
         var room = NCombatRoom.Instance;
 
         var hovered = showHand && room != null
@@ -100,30 +96,31 @@ public partial class CoopView : Control
 
     private static List<CardModelInfo> Hand(Player p) =>
         PileType.Hand.GetPile(p).Cards
-            .Select(c => new CardModelInfo(c.Title, CombatReader.CostOf(c), c.EnergyCost.CostsX, CardEffects.Of(c))).ToList();
+            .Select(c => new CardModelInfo(c.Title, CombatReader.CostOf(c), c.EnergyCost.CostsX)).ToList();
 
-    private record CardModelInfo(string Title, int Cost, bool IsX, CardEffect Effects);
+    private record CardModelInfo(string Title, int Cost, bool IsX);
 
     private void RefreshTags(Player p)
     {
-        var tags = TeammateTags.Build(Hand(p).Select(c => new TagCard(c.Effects, c.Cost)), p.PlayerCombatState!.Energy, Loc.Tr);
-        string signature = string.Join("|", tags.Select(t => t.Text + (t.Muted ? "~" : "")));
+        var tags = TeammateDebuffs.Held(p).Take(MaxTags).ToList();
+        string signature = string.Join("|", tags.Select(t => t.Power.Id.Entry + (t.Muted ? "~" : "")));
         if (_tagSignatures.GetValueOrDefault(p) == signature && _tags.ContainsKey(p)) return;
+        string previous = _tagSignatures.GetValueOrDefault(p) ?? "";
         _tagSignatures[p] = signature;
         if (!_tags.TryGetValue(p, out var bubble))
         {
             // A thought cloud: a rounded slate panel (the game's tooltip colours) with two trailing dots toward the head.
             bubble = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-            bubble.AddThemeStyleboxOverride("panel", CloudStyle(40, 18, 10));
+            bubble.AddThemeStyleboxOverride("panel", UiStyle.Cloud(40, 18, 10));
             var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             icons.AddThemeConstantOverride("separation", 10);
             bubble.AddChild(icons);
             // The container sizes its children, so the dots live in a free-layout overlay that spans the content area.
             var trail = new Control { MouseFilter = MouseFilterEnum.Ignore };
-            foreach (var (size, offset) in new[] { (16f, new Vector2(-6, 14)), (9f, new Vector2(-16, 34)) })
+            foreach (var (size, offset) in new[] { (16f, new Vector2(14, TagIconSize + 6)), (9f, new Vector2(30, TagIconSize + 24)) })
             {
                 var dot = new Panel { MouseFilter = MouseFilterEnum.Ignore, Size = new Vector2(size, size), Position = offset };
-                dot.AddThemeStyleboxOverride("panel", CloudStyle(size / 2, 0, 0));
+                dot.AddThemeStyleboxOverride("panel", UiStyle.Cloud(size / 2, 0, 0));
                 trail.AddChild(dot);
             }
             bubble.AddChild(trail);
@@ -132,9 +129,9 @@ public partial class CoopView : Control
         }
         var row = (HBoxContainer)bubble.GetChild(0);
         foreach (var child in row.GetChildren()) { row.RemoveChild(child); child.QueueFree(); }
-        foreach (var tag in tags)
+        bool wasEmpty = previous == "";
+        foreach (var (power, muted) in tags)
         {
-            var power = PowerOf(tag.Effect);
             var icon = new TextureRect
             {
                 Texture = power.Icon,
@@ -142,7 +139,7 @@ public partial class CoopView : Control
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 MouseFilter = MouseFilterEnum.Stop,
-                Modulate = new Color(1, 1, 1, tag.Muted ? 0.4f : 1),
+                Modulate = new Color(1, 1, 1, muted ? 0.4f : 1),
             };
             // The game's own power tip (icon, name, description), like hovering the power on a creature.
             icon.MouseEntered += () => NHoverTipSet.CreateAndShow(icon, power.HoverTips)?.SetAlignmentBelow(icon.GlobalPosition + new Vector2(0, icon.Size.Y + 8));
@@ -151,27 +148,14 @@ public partial class CoopView : Control
             row.AddChild(icon);
         }
         bubble.ResetSize();
+        if (wasEmpty && tags.Count > 0) UiStyle.PopIn(bubble, 0.45);
     }
-
-    private static PowerModel PowerOf(CardEffect effect) =>
-        effect == CardEffect.Weak ? ModelDb.Power<WeakPower>() : ModelDb.Power<VulnerablePower>();
-
-    private static StyleBoxFlat CloudStyle(float radius, int marginX, int marginY) => new()
-    {
-        BgColor = new Color("#17222C", 0.92f),
-        BorderColor = new Color("#8FA7B8"),
-        BorderWidthTop = 2, BorderWidthBottom = 2, BorderWidthLeft = 2, BorderWidthRight = 2,
-        CornerRadiusTopLeft = (int)radius, CornerRadiusTopRight = (int)radius,
-        CornerRadiusBottomLeft = (int)radius, CornerRadiusBottomRight = (int)radius,
-        ContentMarginLeft = marginX, ContentMarginRight = marginX, ContentMarginTop = marginY, ContentMarginBottom = marginY,
-        ShadowSize = 3, ShadowColor = new Color(0, 0, 0, 0.5f),
-    };
 
     private void PlaceTags(PanelContainer row, NCreature? node)
     {
         row.Visible = node != null && ((HBoxContainer)row.GetChild(0)).GetChildCount() > 0 && node.IsVisibleInTree();
         if (node == null) return;
-        row.Position = node.GetTopOfHitbox() - GlobalPosition - new Vector2(row.Size.X / 2, row.Size.Y + TagGap);
+        row.Position = node.GetTopOfHitbox() - GlobalPosition - new Vector2(row.Size.X / 2, row.Size.Y + TagGap + 5 * UiStyle.Wave(3)); // slow bob
     }
 
     private void RefreshPanel(Player p)

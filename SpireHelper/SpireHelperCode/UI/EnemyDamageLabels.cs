@@ -46,6 +46,9 @@ public partial class EnemyDamageLabels : Control
         }
     }
 
+    /// <summary>Space the enemy's label takes above its intents; 0 without one.</summary>
+    public float HeightFor(Creature creature) => Visible && _labels.TryGetValue(creature, out var label) ? label.Size.Y + Gap : 0;
+
     /// <summary>Follows the intent container every frame (enemies move, intents fade in and out).</summary>
     public void Reposition()
     {

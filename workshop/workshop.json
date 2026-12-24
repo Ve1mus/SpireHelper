@@ -4,8 +4,16 @@
   "changeNote": "v0.5.0 — map tooltip redrawn: the game's room icons with counts on light parchment, the best count among your next nodes highlighted, zeros faded; hover an enemy's debuff/status intent to see which debuff or status card it applies; co-op: a thought cloud above a teammate holding a Vulnerable or Weak card (game icons, dimmed if unaffordable), teammate's gold in the hover panel, potion tooltips now work for every potion; fun Russian archetype names. / подсказка на карте перерисована: иконки комнат из игры с числами на светлом пергаменте, лучшее число среди следующих точек выделено, нули бледные; наведи на намерение врага «дебаф»/«статус» — увидишь, какой дебаф или статус-карту он наложит; кооп: облако мыслей над союзником с картой Уязвимости или Слабости (иконки игры, бледные, если не хватает энергии), золото союзника в панели при наведении, подсказка работает на каждом зелье союзника; смешные русские названия архетипов (Костян команды, Перо в бок, Отморозок…).",
   "tags": [
     "QoL",
+    "Quality of Life",
     "Utility",
-    "Multiplayers"
+    "ui",
+    "HUD",
+    "Multiplayer",
+    "English",
+    "Russian",
+    "Simplified Chinese",
+    "Japanese",
+    "Korean"
   ],
   "dependencies": [
     3737335127
