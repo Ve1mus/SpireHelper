@@ -411,7 +411,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(103, eng.Count, "key count");
+    Same(102, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()

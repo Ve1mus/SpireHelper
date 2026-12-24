@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Icone dei debuff sulle carte",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Veleno e Condanna: il nemico morirà?",
   "SPIREHELPER-SHOW_LETHAL.title": "Nemico che puoi uccidere in questo turno",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Co-op: carte da tenere fino al debuff di un alleato",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Conferma automatica della selezione dalla mano al massimo",
   "SPIREHELPER.ui.energy_gain": "+{n} energia",
   "SPIREHELPER.ui.card_gain": "+ carta: {name}",

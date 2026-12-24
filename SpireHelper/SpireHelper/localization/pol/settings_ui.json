@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Ikony debufów na kartach",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Trucizna i Zagłada: czy wróg zginie",
   "SPIREHELPER-SHOW_LETHAL.title": "Wróg, którego możesz zabić w tej turze",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Kooperacja: karty warte wstrzymania do debufa sojusznika",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Automatycznie potwierdzaj wybór z ręki po osiągnięciu maksimum",
   "SPIREHELPER.ui.energy_gain": "+{n} energii",
   "SPIREHELPER.ui.card_gain": "+ karta: {name}",

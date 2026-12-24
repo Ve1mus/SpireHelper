@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Kartlarda zayıflatma simgeleri",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Zehir ve Kader: düşman ölecek mi",
   "SPIREHELPER-SHOW_LETHAL.title": "Bu tur öldürebileceğin düşman",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Eşli oyun: takım arkadaşının zayıflatmasını beklemeye değer kartlar",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Elden seçimi azami sayıda otomatik onayla",
   "SPIREHELPER.ui.energy_gain": "+{n} enerji",
   "SPIREHELPER.ui.card_gain": "+ kart: {name}",

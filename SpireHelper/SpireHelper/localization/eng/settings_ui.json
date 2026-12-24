@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Debuff icons on cards",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Poison and Doom: will the enemy die",
   "SPIREHELPER-SHOW_LETHAL.title": "Enemy you can kill this turn",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Co-op: cards worth holding until a teammate's debuff",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Confirm hand selection automatically at the maximum",
   "SPIREHELPER.ui.energy_gain": "+{n} energy",
   "SPIREHELPER.ui.card_gain": "+ card: {name}",

@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Icônes d'affaiblissement sur les cartes",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Poison et Fatalité : l'ennemi va-t-il mourir",
   "SPIREHELPER-SHOW_LETHAL.title": "Ennemi que vous pouvez tuer ce tour-ci",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Coop : cartes à garder jusqu'à l'affaiblissement d'un allié",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Valider automatiquement la sélection en main au maximum",
   "SPIREHELPER.ui.energy_gain": "+{n} énergie",
   "SPIREHELPER.ui.card_gain": "+ carte : {name}",

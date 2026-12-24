@@ -202,7 +202,7 @@ public partial class CombatOverlay : Control
             bool showHp = SpireHelperConfig.ShowHpPreview && myTurn;
             bool inCombat = CombatManager.Instance.IsInProgress && !CombatManager.Instance.IsEnding;
             bool showPile = SpireHelperConfig.ShowDrawPile && inCombat;
-            bool showBadges = (SpireHelperConfig.ShowCardPlayCount || SpireHelperConfig.ShowTeammateSynergy) && inCombat;
+            bool showBadges = SpireHelperConfig.ShowCardPlayCount && inCombat;
             bool showDots = SpireHelperConfig.ShowDotForecast && myTurn;
             bool showLethal = SpireHelperConfig.ShowLethal && inCombat && State.Players.Any(p => p.PlayerCombatState?.Phase == PlayerTurnPhase.Play);
             var pileButton = DrawPileButton;
