@@ -22,6 +22,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 **Deck**
 - Hold **C** for a deck breakdown by type (attacks, skills, powers) and by cost.
 - Card rewards show a framed build hint below the card, with distinct styles for priority, in-build, and off-build picks. Shop cards show the same badge below the price. Cards you already own show `In deck: N`. Relics get a hint when they support your archetype, including relic choices in events such as the Ancients. On the upgrade screen (rest site smith, events), a line at the top names up to three cards of your build worth upgrading. Builds cover all six characters. The mod detects your archetype from the cards in your deck using [`archetypes.json`](SpireHelper/SpireHelper/data/archetypes.json).
+- When a whole grid of cards is offered for your deck (the Blitz starting pick, Sealed Deck, event choices), each card that belongs to a build carries its name on top.
 
 **Co-op**
 - Hover a teammate to see their hand, energy and gold.
