@@ -30,6 +30,7 @@ public partial class CoopView : Control
     private const int AmountFont = 24;
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
+    private const float ForecastGap = 10;
     private const float PanelGap = 12;
     private const float Bob = 5;
     private const float CloudGap = 8;
@@ -61,7 +62,8 @@ public partial class CoopView : Control
         AddChild(_panel);
     }
 
-    public void Update(double delta, CombatState state, bool showTags, bool showHand)
+    /// <param name="forecasts">HP forecasts of teammates; this view only places them, together with the clouds.</param>
+    public void Update(double delta, CombatState state, bool showTags, bool showHand, IReadOnlyDictionary<Player, HpPreviewLabel> forecasts)
     {
         var teammates = TeammateEffects.Teammates(state);
         var room = NCombatRoom.Instance;
@@ -83,8 +85,8 @@ public partial class CoopView : Control
         if (showTags && room != null)
         {
             if (refresh) foreach (var p in teammates) RefreshTags(p);
-            PlaceTags(room);
         }
+        if (room != null) PlaceTags(room, forecasts);
 
         // Hover panel
         _shown = hovered;
@@ -175,15 +177,22 @@ public partial class CoopView : Control
         return label;
     }
 
-    /// <summary>Clouds float above the heads. In a full party the ones on the left would hide under the player list, so they step aside.</summary>
-    private void PlaceTags(NCombatRoom room)
+    /// <summary>
+    /// Clouds float above the heads, with the HP forecast (when there is one) between the head and the cloud.
+    /// In a full party the ones on the left would hide under the player list, so both step aside together.
+    /// </summary>
+    private void PlaceTags(NCombatRoom room, IReadOnlyDictionary<Player, HpPreviewLabel> forecasts)
     {
-        var shown = new List<(PanelContainer Cloud, Vector2 Head)>();
-        foreach (var (player, cloud) in _tags)
+        var shown = new List<(PanelContainer? Cloud, HpPreviewLabel? Forecast, Vector2 Head)>();
+        foreach (var player in _tags.Keys.Union(forecasts.Keys))
         {
             var node = Node(room, player);
-            cloud.Visible = node != null && cloud.GetChild(0).GetChildCount() > 0 && node.IsVisibleInTree();
-            if (cloud.Visible) shown.Add((cloud, node!.GetTopOfHitbox()));
+            bool inView = node != null && node.IsVisibleInTree();
+            var forecast = forecasts.GetValueOrDefault(player);
+            if (forecast != null) forecast.Visible = inView;
+            var cloud = _tags.GetValueOrDefault(player);
+            if (cloud != null && !(cloud.Visible = inView && cloud.GetChild(0).GetChildCount() > 0)) cloud = null;
+            if (inView && (cloud != null || forecast != null)) shown.Add((cloud, forecast, node!.GetTopOfHitbox()));
         }
         if (shown.Count == 0) return;
 
@@ -192,12 +201,19 @@ public partial class CoopView : Control
         // Nothing moves above the player list: that is where the top bar and the relics are.
         float top = taken.Count > 0 ? taken.Min(r => r.Y) : 0;
         var screen = new Box(ScreenMargin, top, view.X - 2 * ScreenMargin, view.Y - top);
-        foreach (var (cloud, head) in shown.OrderByDescending(s => s.Head.X))
+        foreach (var (cloud, forecast, head) in shown.OrderByDescending(s => s.Head.X))
         {
-            var home = new Box(head.X - cloud.Size.X / 2, head.Y - cloud.Size.Y - TagGap - Bob, cloud.Size.X, cloud.Size.Y + Bob);
-            var spot = TagLayout.Place(home, taken, screen, CloudGap);
+            var cloudSize = cloud?.Size ?? Vector2.Zero;
+            var labelSize = forecast?.Size ?? Vector2.Zero;
+            float width = Math.Max(cloudSize.X, labelSize.X);
+            // The trailing dots of the cloud need TagGap below it; a forecast on its own sits close to the head, like the local player's.
+            float height = (cloud == null ? 0 : cloudSize.Y + Bob) + (forecast == null ? 0 : labelSize.Y + (cloud == null ? 0 : TagGap));
+            float gap = forecast == null ? TagGap : ForecastGap;
+            var spot = TagLayout.Place(new Box(head.X - width / 2, head.Y - height - gap, width, height), taken, screen, CloudGap);
             taken.Add(spot);
-            cloud.Position = new Vector2(spot.X, spot.Y + Bob * (1 - UiStyle.Wave(3))) - GlobalPosition; // slow bob
+            float middle = spot.X + width / 2;
+            if (cloud != null) cloud.Position = new Vector2(middle - cloudSize.X / 2, spot.Y + Bob * (1 - UiStyle.Wave(3))) - GlobalPosition; // slow bob
+            if (forecast != null) forecast.Position = new Vector2(middle - labelSize.X / 2, spot.Y + height - labelSize.Y) - GlobalPosition;
         }
     }
 

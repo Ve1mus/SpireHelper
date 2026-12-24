@@ -32,6 +32,8 @@ public static class TeammateEffects
 {
     private static readonly string[] First = { EnemyId(ModelDb.GetId(typeof(VulnerablePower)).Entry), EnemyId(ModelDb.GetId(typeof(WeakPower)).Entry) };
 
+    private const string BlockGift = "2-BLOCK";
+
     // Ids sort by side: debuffs first, then gifts, then the holder's own co-op cards.
     private static string EnemyId(string entry) => "1-" + entry;
 
@@ -52,6 +54,10 @@ public static class TeammateEffects
         }
         return TeammateTags.Build(cards, First).Select(t => (known[t.Effect] with { Amount = t.Amount }, t.Muted)).ToList();
     }
+
+    /// <summary>True while the local player holds a card that gives block to a teammate (Lift, Rally...).</summary>
+    public static bool CanBlockForAlly(Player me) =>
+        PileType.Hand.GetPile(me).Cards.Any(c => Of(c).Any(e => e.Id == BlockGift));
 
     public static IReadOnlyList<TeamEffect> Of(CardModel card)
     {
@@ -101,7 +107,7 @@ public static class TeammateEffects
 
         TeamEffect Energy() => Gift("ENERGY", Icon<EnergyNextTurnPower>(), vars.Energy.IntValue);
         TeamEffect Draw() => Gift("DRAW", Icon<DrawCardsNextTurnPower>(), vars.Cards.IntValue);
-        TeamEffect Block(int amount) => Gift("BLOCK", Load("ui/combat/block.png"), amount);
+        TeamEffect Block(int amount) => Gift(BlockGift[2..], Load("ui/combat/block.png"), amount);
         TeamEffect Gift(string id, Texture2D icon, int amount) => new("2-" + id, EffectSide.Ally, icon, amount, false, null, card);
         Texture2D Icon<T>() where T : PowerModel => ModelDb.Power<T>().Icon;
     }

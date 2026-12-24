@@ -78,6 +78,9 @@ public partial class EnemyDotLabels : Control
         }
     }
 
+    /// <summary>Space the enemy's plate takes; 0 without one.</summary>
+    public float HeightFor(Creature creature) => _plates.TryGetValue(creature, out var p) ? p.Plate.Size.Y + Gap : 0;
+
     /// <summary>Above the intents, and above the damage label when there is one.</summary>
     public void Reposition(Func<Creature, float> labelHeight)
     {
