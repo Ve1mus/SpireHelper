@@ -20,6 +20,7 @@
 [list]
 [*]Hold [b]C[/b] for a deck breakdown by type and cost.
 [*]Build hints on card and relic rewards, event relics and shop cards, based on the archetype your deck is heading for. All six characters.
+[*]Picking from a grid of cards (Blitz start, Sealed Deck, events): each card shows which build it belongs to.
 [*]Cards you already own show [b]In deck: N[/b].
 [*]Upgrade screen (rest site, events): up to three cards of your build worth upgrading.
 [/list]
@@ -70,6 +71,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [*]Держи [b]C[/b] — разбивка колоды по типам и стоимости.
 [*]Подсказки по сборке на наградах, реликвиях событий и картах в магазине. Все шесть персонажей.
 [*]У карт, которые уже есть, — [b]В колоде: N[/b].
+[*]Выбор из сетки карт (старт Блица, «Запечатанная колода», события): на карте видно, к какой колоде её отнести.
 [*]Экран улучшения (костёр, события) — до трёх карт твоей сборки, которые стоит улучшить.
 [/list]
 

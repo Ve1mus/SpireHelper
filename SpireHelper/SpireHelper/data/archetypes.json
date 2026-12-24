@@ -95,7 +95,10 @@
      "ASHEN_STRIKE": "support",
      "PACTS_END": "support",
      "HOWL_FROM_BEYOND": "support",
-     "MIDNIGHT": "support"
+     "MIDNIGHT": "support",
+     "CINDER": "support",
+     "HAVOC": "support",
+     "STOKE": "support"
     },
     "priority": [
      {
@@ -131,7 +134,9 @@
      "IRON_WAVE": "support",
      "COLOSSUS": "support",
      "ARMAMENTS": "support",
-     "CRIMSON_MANTLE": "support"
+     "CRIMSON_MANTLE": "support",
+     "RAGE": "support",
+     "EXPECT_A_FIGHT": "support"
     },
     "priority": [
      {
@@ -205,7 +210,8 @@
      "INFERNAL_BLADE": "support",
      "TWIN_STRIKE": "support",
      "POMMEL_STRIKE": "support",
-     "PILLAGE": "support"
+     "PILLAGE": "support",
+     "RAGE": "support"
     },
     "priority": [
      {
@@ -247,7 +253,9 @@
      "PHANTOM_BLADES": "support",
      "BLADE_OF_INK": "support",
      "STORM_OF_STEEL": "support",
-     "BLADE_SYMPHONY": "support"
+     "BLADE_SYMPHONY": "support",
+     "SERPENT_FORM": "support",
+     "STRANGLE": "support"
     },
     "priority": [
      {
@@ -336,7 +344,8 @@
      "MEMENTO_MORI": "support",
      "UNTOUCHABLE": "support",
      "HAND_TRICK": "support",
-     "ABRASIVE": "support"
+     "ABRASIVE": "support",
+     "SHADOW_STEP": "support"
     },
     "priority": [
      {
@@ -376,7 +385,8 @@
      "LEG_SWEEP": "support",
      "DASH": "support",
      "HAND_TRICK": "support",
-     "WRAITH_FORM": "support"
+     "WRAITH_FORM": "support",
+     "ANTICIPATE": "support"
     },
     "priority": [
      {
@@ -503,7 +513,13 @@
      "HIGH_FIVE": "support",
      "RIGHT_HAND_HAND": "support",
      "PROTECTOR": "support",
-     "PULL_AGGRO": "support"
+     "PULL_AGGRO": "support",
+     "AFTERLIFE": "support",
+     "INVOKE": "support",
+     "SPUR": "support",
+     "CLEANSE": "support",
+     "SACRIFICE": "support",
+     "BONE_SHARDS": "support"
     },
     "priority": [
      {
@@ -657,7 +673,10 @@
      "SEVERANCE": "support",
      "LEGION_OF_BONE": "support",
      "THE_SCYTHE": "support",
-     "BANSHEES_CRY": "support"
+     "BANSHEES_CRY": "support",
+     "FRIENDSHIP": "support",
+     "NEUROSURGE": "support",
+     "WISP": "support"
     },
     "priority": [
      {
@@ -692,7 +711,14 @@
      "SHINING_STRIKE": "support",
      "CONVERGENCE": "support",
      "ROYAL_GAMBLE": "support",
-     "GUIDING_STAR": "support"
+     "GUIDING_STAR": "support",
+     "SEVEN_STARS": "support",
+     "KNOCKOUT_BLOW": "support",
+     "CRESCENT_SPEAR": "support",
+     "DYING_STAR": "support",
+     "DEVASTATE": "support",
+     "REFLECT": "support",
+     "RESONANCE": "support"
     },
     "priority": [
      {
@@ -888,7 +914,10 @@
      "BARRAGE": "support",
      "BIASED_COGNITION": "support",
      "RAINBOW": "support",
-     "COMPILE_DRIVER": "support"
+     "COMPILE_DRIVER": "support",
+     "HOTFIX": "support",
+     "FOCUSED_STRIKE": "support",
+     "SYNCHRONIZE": "support"
     },
     "priority": [
      {
@@ -934,7 +963,10 @@
      "CAPACITOR": "support",
      "LOOP": "support",
      "GENETIC_ALGORITHM": "support",
-     "BUFFER": "support"
+     "BUFFER": "support",
+     "HOTFIX": "support",
+     "FOCUSED_STRIKE": "support",
+     "SYNCHRONIZE": "support"
     },
     "priority": [
      {
@@ -1015,7 +1047,10 @@
      "RAINBOW": "support",
      "CAPACITOR": "support",
      "DEFRAGMENT": "support",
-     "CHAOS": "support"
+     "CHAOS": "support",
+     "HOTFIX": "support",
+     "FOCUSED_STRIKE": "support",
+     "SYNCHRONIZE": "support"
     },
     "priority": [
      {
@@ -1137,7 +1172,14 @@
      "TUNE": "support",
      "DISLIKE_YOU": "support",
      "TRICK_SHOT": "support",
-     "SKY_SHOT": "support"
+     "SKY_SHOT": "support",
+     "QUICK_SHOT": "support",
+     "RAIN_SHOT": "support",
+     "HOBBLING_SHOT": "support",
+     "DIVINE_SHOT": "support",
+     "BLOT_OUT_THE_SKY": "support",
+     "LOCKED_IN": "support",
+     "FLORESCENCE": "support"
     },
     "priority": [
      {
@@ -1216,7 +1258,16 @@
      "SONG_PATH": "support",
      "WAH_CHO": "support",
      "WAH_KI": "support",
-     "STEADY_CADENCE": "support"
+     "STEADY_CADENCE": "support",
+     "WAH_TOUCH": "support",
+     "WAH_SWEEP": "support",
+     "WAH_BLAST": "support",
+     "WAH_CHO_KI": "support",
+     "CHO_BARBS": "support",
+     "CHO_CHORUS": "support",
+     "KI_CHANT": "support",
+     "KI_REST": "support",
+     "KI_WHIP": "support"
     },
     "priority": [
      {

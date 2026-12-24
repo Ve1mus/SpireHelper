@@ -360,6 +360,11 @@ static void TestArch_RealFile()
     Check(dir != null, "archetypes.json not found");
     var data = ArchetypeData.Parse(File.ReadAllText(Path.Combine(dir!.FullName, "SpireHelper", "SpireHelper", "data", "archetypes.json")));
     Check(data.Characters.Count == 6 && data.Characters.Values.All(l => l.Count > 0 && l.All(a => a.Cards.Count > 0)), "real file parsed");
+    // Every card that summons Osty belongs to the summon build.
+    var necro = new Archetypes(data, "NECROBINDER", new[] { "CALCIFY", "RATTLE" }, TestLoc.Eng);
+    foreach (var id in new[] { "AFTERLIFE", "INVOKE", "SPUR", "CLEANSE" })
+        Check(necro.Recommend(id) is { Stars: 1 } r && r.Short == "★ " + r.Name, $"summon build: {id}");
+    Check(necro.Recommend("COUNTDOWN") is { Stars: 0 } off && off.Short == off.Name, "off build: name only");
 }
 
 static void TestLoc_English()
@@ -392,7 +397,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(98, eng.Count, "key count");
+    Same(99, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
