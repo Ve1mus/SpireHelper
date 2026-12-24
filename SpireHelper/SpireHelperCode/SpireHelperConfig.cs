@@ -36,6 +36,7 @@ public class SpireHelperConfig : SimpleModConfig
     [ConfigSection("SectionDeck")]
     public static bool ShowDeckBreakdown { get; set; } = true;
     public static bool ShowRecommendations { get; set; } = true;
+    public static bool ShowPickHints { get; set; } = true;
 
     [ConfigSection("SectionMap")]
     public static bool ShowMapHint { get; set; } = true;

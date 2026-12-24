@@ -29,7 +29,11 @@ public class ArchetypeData
 public enum RecColor { Gold, Cream, Muted }
 
 /// <summary>Stars: 2 = priority, 1 = fits the build, 0 = no star.</summary>
-public record Recommendation(int Stars, string Text, RecColor Color);
+public record Recommendation(int Stars, string Text, RecColor Color, string Name)
+{
+    /// <summary>Stars and the build name only, for grids where the full text would cover the cards.</summary>
+    public string Short => Stars > 0 ? $"{new string('★', Stars)} {Name}" : Name;
+}
 
 /// <summary>Build path of one deck for one character, and the hint for a card or relic against it.</summary>
 public class Archetypes
@@ -83,18 +87,18 @@ public class Archetypes
         for (int i = 0; i < _list.Count; i++)
             if (_list[i].Priority.Any(r => _count[i] >= r.Min && r.Cards.Contains(card)) && (priority < 0 || _count[i] > _count[priority]))
                 priority = i;
-        if (priority >= 0) return new Recommendation(2, _tr.F("SPIREHELPER.ui.rec_priority", ("name", NameOf(_list[priority]))), RecColor.Gold);
+        if (priority >= 0) return new Recommendation(2, _tr.F("SPIREHELPER.ui.rec_priority", ("name", NameOf(_list[priority]))), RecColor.Gold, NameOf(_list[priority]));
 
         if (_path != null && _path.Cards.ContainsKey(card))
-            return new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_path", ("name", NameOf(_path)), ("n", _count[_pathIndex])), RecColor.Gold);
+            return new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_path", ("name", NameOf(_path)), ("n", _count[_pathIndex])), RecColor.Gold, NameOf(_path));
 
         int other = -1;
         for (int i = 0; i < _list.Count; i++)
             if (_list[i].Cards.ContainsKey(card) && (other < 0 || _count[i] > _count[other])) other = i;
         if (other < 0) return null;
         return _path == null
-            ? new Recommendation(0, _count[other] > 0 ? _tr.F("SPIREHELPER.ui.rec_other", ("name", NameOf(_list[other])), ("n", _count[other])) : NameOf(_list[other]), RecColor.Cream)
-            : new Recommendation(0, _tr.F("SPIREHELPER.ui.rec_off_path", ("name", NameOf(_list[other]))), RecColor.Muted);
+            ? new Recommendation(0, _count[other] > 0 ? _tr.F("SPIREHELPER.ui.rec_other", ("name", NameOf(_list[other])), ("n", _count[other])) : NameOf(_list[other]), RecColor.Cream, NameOf(_list[other]))
+            : new Recommendation(0, _tr.F("SPIREHELPER.ui.rec_off_path", ("name", NameOf(_list[other]))), RecColor.Muted, NameOf(_list[other]));
     }
 
     /// <summary>
@@ -113,6 +117,6 @@ public class Archetypes
 
     public Recommendation? RecommendRelic(string relic) =>
         _path != null && _path.Relics.Contains(relic)
-            ? new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_relic", ("name", NameOf(_path))), RecColor.Gold)
+            ? new Recommendation(1, _tr.F("SPIREHELPER.ui.rec_relic", ("name", NameOf(_path))), RecColor.Gold, NameOf(_path))
             : null;
 }
