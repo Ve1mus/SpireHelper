@@ -33,7 +33,7 @@
 
 [h2]Map[/h2]
 [list]
-[*]Hover a node: room icons (elite, rest site, shop, unknown, chest, fight) with the most of each on one path to the boss. The best count is highlighted.
+[*]Hover a node: room icons (elite, rest site, shop, unknown, chest, fight) with the most of each on one path to the boss (the rest site every path has before the boss is not counted). The best count is highlighted.
 [*]On a shop node: the card removal price. On a fight or elite node: the potion and rare card chances.
 [*]On an unknown room you can enter next: what it may turn into, with odds.
 [*]On a rest site: how much resting heals.
@@ -82,7 +82,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 
 [h2]Карта[/h2]
 [list]
-[*]Наведи на точку — иконки комнат (элитка, костёр, магазин, неизвестная, сундук, бой) и максимум каждой на одном пути до босса. Лучшее число выделено.
+[*]Наведи на точку — иконки комнат (элитка, костёр, магазин, неизвестная, сундук, бой) и максимум каждой на одном пути до босса (костёр прямо перед боссом не считается: он есть всегда). Лучшее число выделено.
 [*]На точке магазина — цена удаления карты. На точке боя или элитки — шанс зелья и редкой карты.
 [*]На неизвестной комнате, куда можно пойти следующим ходом, — во что она может превратиться, с шансами.
 [*]На костре — сколько вылечит отдых.

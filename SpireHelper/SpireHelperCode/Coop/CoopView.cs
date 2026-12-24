@@ -2,12 +2,15 @@ using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
+using MegaCrit.Sts2.Core.Nodes.Multiplayer;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Runs;
 using SpireHelper.SpireHelperCode.Game;
+using SpireHelper.SpireHelperCode.Logic;
 using SpireHelper.SpireHelperCode.UI;
 
 namespace SpireHelper.SpireHelperCode.Coop;
@@ -26,6 +29,9 @@ public partial class CoopView : Control
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
     private const float PanelGap = 12;
+    private const float Bob = 5;
+    private const float CloudGap = 8;
+    private const float ScreenMargin = 8;
 
     private readonly Dictionary<Player, PanelContainer> _tags = new();
     private readonly Dictionary<Player, string> _tagSignatures = new();
@@ -73,11 +79,10 @@ public partial class CoopView : Control
             _tagSignatures.Remove(gone);
         }
         if (showTags && room != null)
-            foreach (var p in teammates)
-            {
-                if (refresh) RefreshTags(p);
-                if (_tags.TryGetValue(p, out var row)) PlaceTags(row, Node(room, p));
-            }
+        {
+            if (refresh) foreach (var p in teammates) RefreshTags(p);
+            PlaceTags(room);
+        }
 
         // Hover panel
         _shown = hovered;
@@ -85,7 +90,7 @@ public partial class CoopView : Control
         _panel.Visible = node != null;
         if (node == null) { _panelSignature = ""; return; }
         if (refresh) RefreshPanel(hovered!);
-        PlacePanel(node);
+        PlacePanel(node, state.Players.Select(p => Node(room!, p)).OfType<NCreature>());
     }
 
     private static NCreature? Node(NCombatRoom room, Player p)
@@ -151,11 +156,46 @@ public partial class CoopView : Control
         if (wasEmpty && tags.Count > 0) UiStyle.PopIn(bubble, 0.45);
     }
 
-    private void PlaceTags(PanelContainer row, NCreature? node)
+    /// <summary>Clouds float above the heads. In a full party the ones on the left would hide under the player list, so they step aside.</summary>
+    private void PlaceTags(NCombatRoom room)
     {
-        row.Visible = node != null && ((HBoxContainer)row.GetChild(0)).GetChildCount() > 0 && node.IsVisibleInTree();
-        if (node == null) return;
-        row.Position = node.GetTopOfHitbox() - GlobalPosition - new Vector2(row.Size.X / 2, row.Size.Y + TagGap + 5 * UiStyle.Wave(3)); // slow bob
+        var shown = new List<(PanelContainer Cloud, Vector2 Head)>();
+        foreach (var (player, cloud) in _tags)
+        {
+            var node = Node(room, player);
+            cloud.Visible = node != null && ((HBoxContainer)cloud.GetChild(0)).GetChildCount() > 0 && node.IsVisibleInTree();
+            if (cloud.Visible) shown.Add((cloud, node!.GetTopOfHitbox()));
+        }
+        if (shown.Count == 0) return;
+
+        var taken = PlayerListRows();
+        var view = GetViewportRect().Size;
+        // Nothing moves above the player list: that is where the top bar and the relics are.
+        float top = taken.Count > 0 ? taken.Min(r => r.Y) : 0;
+        var screen = new Box(ScreenMargin, top, view.X - 2 * ScreenMargin, view.Y - top);
+        foreach (var (cloud, head) in shown.OrderByDescending(s => s.Head.X))
+        {
+            var home = new Box(head.X - cloud.Size.X / 2, head.Y - cloud.Size.Y - TagGap - Bob, cloud.Size.X, cloud.Size.Y + Bob);
+            var spot = TagLayout.Place(home, taken, screen, CloudGap);
+            taken.Add(spot);
+            cloud.Position = new Vector2(spot.X, spot.Y + Bob * (1 - UiStyle.Wave(3))) - GlobalPosition; // slow bob
+        }
+    }
+
+    /// <summary>What the game's player list (top left) really covers: name line with counters and potions, and the health bar.</summary>
+    private static List<Box> PlayerListRows()
+    {
+        var rows = new List<Box>();
+        var list = NRun.Instance?.GlobalUi?.MultiplayerPlayerContainer;
+        if (list == null || !IsInstanceValid(list) || !list.IsVisibleInTree()) return rows;
+        foreach (var row in list.GetChildren().OfType<NMultiplayerPlayerState>())
+        {
+            var area = row.Hitbox.GetGlobalRect();
+            float right = new[] { "TopInfoContainer", "HealthBar/HpBarContainer" }
+                .Select(path => row.GetNodeOrNull<Control>(path)?.GetGlobalRect().End.X ?? area.End.X).Max();
+            rows.Add(new Box(area.Position.X, area.Position.Y, right - area.Position.X, area.Size.Y));
+        }
+        return rows;
     }
 
     private void RefreshPanel(Player p)
@@ -198,11 +238,11 @@ public partial class CoopView : Control
         _panel.ResetSize();
     }
 
-    /// <summary>Right of the creature, vertically aligned to its top; flips to the left if it would leave the screen.</summary>
-    private void PlacePanel(NCreature node)
+    /// <summary>Right of the whole party, so it covers no player; level with the hovered creature's top. Flips to its left if it would leave the screen.</summary>
+    private void PlacePanel(NCreature node, IEnumerable<NCreature> party)
     {
         var hitbox = node.Hitbox.GetGlobalRect();
-        float x = hitbox.End.X + PanelGap;
+        float x = party.Select(n => n.Hitbox.GetGlobalRect().End.X).Append(hitbox.End.X).Max() + PanelGap;
         float screenWidth = GetViewportRect().Size.X;
         if (x + _panel.Size.X > screenWidth) x = hitbox.Position.X - PanelGap - _panel.Size.X;
         float y = Mathf.Clamp(hitbox.Position.Y, 0, Math.Max(0, GetViewportRect().Size.Y - _panel.Size.Y));

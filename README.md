@@ -30,7 +30,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 
 **Map**
-- Hover a map node to see a parchment tooltip with a column of the map icons (elite, rest site, shop, unknown, chest, fight) and the most of each you can visit on a single path from it to the boss. The count is highlighted when it is the best among the nodes you can enter next; a zero is dimmed.
+- Hover a map node to see a parchment tooltip with a column of the map icons (elite, rest site, shop, unknown, chest, fight) and the most of each you can visit on a single path from it to the boss, without the rest site every path has right before the boss. The count is highlighted when it is the best among the nodes you can enter next; a zero is dimmed.
 - On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
 - On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`, and of at least one rare card in the reward, e.g. `Rare card chance: 6%`.
 - On an unknown room you can enter next: the odds of what it turns into, e.g. `Enemy 10% · Shop 3% · Treasure 2% · Event 85%`.
