@@ -25,7 +25,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Co-op**
 - Hover a teammate to see their hand, energy and gold.
-- A thought cloud above a teammate who holds a card with a debuff that helps the whole team (Vulnerable, Weak and others; Poison and Doom are left out), with the game's icon for it. The icon is dimmed when they cannot afford the card; hover it for the game's description.
+- A thought cloud above a teammate, tinted with their character's colour, shows what their hand can do for the party, with the game's icons and the amounts from the cards (upgrades included): debuffs for enemies (Vulnerable, Weak, Strength loss from Piercing Wail, Dark Shackles, Mangle and others, stuns), gifts to allies (block, energy, cards, Strength and so on) and other co-op cards. Debuffs that only pay off for their owner, such as Poison and Doom, are left out. An icon is dimmed when they cannot afford the card; hover it for the game's description.
 - Optional, off by default: a small cloud above your own card that is better played after a teammate's: attacks when a teammate holds Vulnerable, block cards when a teammate holds Weak.
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 
