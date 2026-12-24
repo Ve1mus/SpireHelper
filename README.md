@@ -8,10 +8,14 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Combat**
 - Above each enemy: how much it will deal to you this turn, e.g. `−15`, or `?` when the intent is hidden.
-- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block, Osty (it takes unblocked attack damage first), poison, burns and other cards in hand, and self-damage. Shows `DEATH` (in your game language) when the turn is lethal.
+- Above your character: an HP forecast, `88 (−3)` (current and loss) or `88 (85)` (current and after the turn). Counts block (also from Plating, Frost orbs and end-of-turn relics), Osty (it takes unblocked attack damage first), poison, burns and other cards in hand, and self-damage. Enemies that poison will kill before they act are not counted as attackers. Under the forecast, a small plate shows with icons what your own cards and powers will cost at the end of the turn: HP, debuffs, gold. Shows `DEATH` (in your game language) when the turn is lethal.
+- Harmful cards in your hand (Burn, Decay, Doubt, Regret and similar) glow red and carry a red tab with what they will do at the end of the turn: HP loss, a debuff or gold. When one triggers, the screen edges flash red.
+- Cards that put a debuff on an enemy have a purple tab with that debuff's icon on the top edge, everywhere the game draws a card: hand, rewards, shop, deck.
+- Above an enemy with Poison or Doom: `Dies before acting`, `Dies at end of turn`, or how much HP is still missing for the kill.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
 - Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
 - With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere. The card is played the normal way, on that enemy.
+- When a card asks you to pick cards from your hand, the choice is confirmed as soon as you have picked the maximum.
 - End-turn guard for co-op: if you already ended your turn and a teammate gives you energy or a card, your end turn is cancelled. If you haven't ended it yet, the button is locked for one second so you don't misclick.
 - Hover an enemy's debuff, status or card-debuff intent to see which debuff or status card it will apply (Weak, Frail, Dazed, Slimed and so on), using the game's own tips under the usual intent tip.
 
@@ -21,19 +25,20 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 
 **Co-op**
 - Hover a teammate to see their hand, energy and gold.
-- A thought cloud above a teammate who holds a Vulnerable or Weak card, with the game's icon for that debuff. The icon is dimmed when they cannot afford the card; hover it for the game's description.
+- A thought cloud above a teammate who holds a card with a debuff that helps the whole team (Vulnerable, Weak and others; Poison and Doom are left out), with the game's icon for it. The icon is dimmed when they cannot afford the card; hover it for the game's description.
+- Optional, off by default: a small cloud above your own card that is better played after a teammate's: attacks when a teammate holds Vulnerable, block cards when a teammate holds Weak.
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 
 **Map**
-- Hover a map node to see a parchment tooltip with a column of the map icons (elite, rest site, shop, unknown, chest) and the most of each you can visit on a single path from it to the boss. The count is highlighted when it is the best among the nodes you can enter next; a zero is dimmed.
+- Hover a map node to see a parchment tooltip with a column of the map icons (elite, rest site, shop, unknown, chest, fight) and the most of each you can visit on a single path from it to the boss. The count is highlighted when it is the best among the nodes you can enter next; a zero is dimmed.
 - On a shop point: the current card removal price, e.g. `Card removal: 100 gold`.
 - On a fight or elite point: the chance of a potion reward, e.g. `Potion chance: 40%`, and of at least one rare card in the reward, e.g. `Rare card chance: 6%`.
 - On an unknown room you can enter next: the odds of what it turns into, e.g. `Enemy 10% · Shop 3% · Treasure 2% · Event 85%`.
 - On a rest site: how much resting heals, e.g. `Rest: +24 HP → 80/80`.
 
 **Other**
-- Every feature can be turned off in the mod configuration menu.
-- Works alongside BetterSpire2. Both show an HP forecast and an `x2` badge, so turn one of them off in either mod to avoid duplicates.
+- Every feature can be turned off in the mod configuration menu, where the toggles are grouped: combat, cards, co-op, deck, map, saves.
+- Works alongside BetterSpire2. Both show an HP forecast and an `x2` badge and confirm card picks automatically, so turn these off in one of the mods to avoid duplicates.
 - Shared saves: when none of the loaded mods affect gameplay, the game keeps using your normal saves instead of a separate modded save folder.
 
 **Languages.** The mod's text follows the game language and is translated into all 16 languages the game offers: English, Russian, German, French, Italian, Polish, Turkish, Spanish (Spain), Spanish (Latin America), Portuguese (Brazil), Japanese, Korean, Simplified and Traditional Chinese, Indonesian and Thai. Anything missing falls back to English. Texts live in `SpireHelper/SpireHelper/localization/<lang>/settings_ui.json` (the game merges a mod's file into its own `settings_ui` table; keys start with `SPIREHELPER`). To fix or add a translation, edit that file and keep the same keys and `{placeholders}` as `eng`; the tests check it.

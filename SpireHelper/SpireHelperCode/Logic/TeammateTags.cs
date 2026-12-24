@@ -1,36 +1,27 @@
 namespace SpireHelper.SpireHelperCode.Logic;
 
-[Flags]
-public enum CardEffect
-{
-    None = 0,
-    Vulnerable = 1,
-    Weak = 2,
-}
+/// <summary>A hand card reduced to what the tags need: ids of the debuffs it applies to enemies. Cost &lt; 0 means X-cost (always affordable).</summary>
+public record TagCard(IReadOnlyList<string> Effects, int Cost);
 
-/// <summary>A hand card reduced to what the tags need. Cost &lt; 0 means X-cost (always affordable).</summary>
-public record TagCard(CardEffect Effects, int Cost);
-
-public record Tag(CardEffect Effect, string Text, bool Muted);
+public record Tag(string Effect, bool Muted);
 
 public static class TeammateTags
 {
-    // Fixed display order.
-    private static readonly (CardEffect Effect, string Key)[] Order =
+    /// <summary>
+    /// One tag per debuff in the hand; muted only when every card giving it costs more than <paramref name="energy"/>.
+    /// Debuffs named in <paramref name="first"/> lead in that order, the rest follow by id.
+    /// </summary>
+    public static IReadOnlyList<Tag> Build(IEnumerable<TagCard> hand, int energy, IReadOnlyList<string> first)
     {
-        (CardEffect.Vulnerable, "SPIREHELPER.ui.tag_vulnerable"), (CardEffect.Weak, "SPIREHELPER.ui.tag_weak"),
-    };
-
-    /// <summary>One tag per effect present in the hand; muted only when every card giving it costs more than <paramref name="energy"/>.</summary>
-    public static IReadOnlyList<Tag> Build(IEnumerable<TagCard> hand, int energy, Tr tr)
-    {
-        var cards = hand.ToList();
-        var tags = new List<Tag>();
-        foreach (var (effect, key) in Order)
+        int Rank(string id)
         {
-            var giving = cards.Where(c => c.Effects.HasFlag(effect)).ToList();
-            if (giving.Count > 0) tags.Add(new Tag(effect, tr(key), giving.All(c => c.Cost > energy)));
+            for (int i = 0; i < first.Count; i++) if (first[i] == id) return i;
+            return first.Count;
         }
-        return tags;
+        return hand.SelectMany(c => c.Effects.Select(e => (Effect: e, c.Cost)))
+            .GroupBy(x => x.Effect)
+            .OrderBy(g => Rank(g.Key)).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new Tag(g.Key, g.All(x => x.Cost > energy)))
+            .ToList();
     }
 }

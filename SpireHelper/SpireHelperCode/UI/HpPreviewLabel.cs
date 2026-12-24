@@ -6,13 +6,19 @@ using SpireHelper.SpireHelperCode.Logic;
 
 namespace SpireHelper.SpireHelperCode.UI;
 
-/// <summary>"88 (−3)" above the local player's character, with an optional death warning and extra sources.</summary>
+/// <summary>"88 (−3)" above the local player's character, with an optional death warning. Under it, a plate with what
+/// the end of the turn costs besides enemy attacks: small pictures with numbers, no words.</summary>
 public partial class HpPreviewLabel : VBoxContainer
 {
     private readonly Label _hp = UiStyle.MakeLabel(26, UiStyle.Cream);
     private readonly Label _bracket = UiStyle.MakeLabel(26, UiStyle.Red);
     private readonly Label _warning = UiStyle.MakeLabel(18, UiStyle.Red);
-    private readonly Label _extra = UiStyle.MakeLabel(18, UiStyle.Muted);
+    private const int MaxCosts = 5;
+    private const float CostIcon = 28;
+
+    private readonly PanelContainer _extra = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+    private readonly HBoxContainer _costs = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private string _signature = "";
 
     public HpPreviewLabel()
     {
@@ -23,11 +29,12 @@ public partial class HpPreviewLabel : VBoxContainer
         row.AddChild(_hp);
         row.AddChild(_bracket);
         AddChild(row);
-        foreach (var label in new[] { _warning, _extra })
-        {
-            label.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-            AddChild(label);
-        }
+        _warning.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        AddChild(_warning);
+        _extra.AddThemeStyleboxOverride("panel", UiStyle.Box(new Color("#2A0E10", 0.88f), new Color("#B8483F"), 2, 12, 10, 4));
+        _costs.AddThemeConstantOverride("separation", 12);
+        _extra.AddChild(_costs);
+        AddChild(_extra);
     }
 
     public void Refresh(DamageSources src, int block, int hp, bool showRemaining)
@@ -46,9 +53,28 @@ public partial class HpPreviewLabel : VBoxContainer
         UiStyle.Paint(_bracket, bracketColor);
         _warning.Text = text.Warning ?? "";
         _warning.Visible = text.Warning != null;
-        _extra.Text = string.Join(" · ", src.Extra.Take(2));
-        _extra.Visible = src.Extra.Count > 0;
+        ShowCosts(src.Extra);
         ResetSize();
+    }
+
+    private void ShowCosts(IReadOnlyList<TurnEndCost> costs)
+    {
+        _extra.Visible = SpireHelperConfig.ShowTurnEndCosts && costs.Count > 0;
+        string signature = string.Join(",", costs.Select(c => $"{c.Id}:{c.Amount}"));
+        if (signature == _signature) return;
+        _signature = signature;
+        foreach (var child in _costs.GetChildren()) { _costs.RemoveChild(child); child.QueueFree(); }
+        foreach (var cost in costs.Take(MaxCosts))
+        {
+            var pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            pair.AddThemeConstantOverride("separation", 4);
+            pair.AddChild(UiStyle.Icon(cost.Icon, CostIcon));
+            var amount = UiStyle.MakeLabel(22, cost.IsLoss ? new Color("#FF8A7A") : UiStyle.Cream)
+                .WithText(cost.IsLoss ? $"−{cost.Amount}" : cost.Amount.ToString());
+            amount.VerticalAlignment = VerticalAlignment.Center;
+            pair.AddChild(amount);
+            _costs.AddChild(pair);
+        }
     }
 
     /// <summary>Centres the label above the creature's hitbox; hides it if the creature node is gone.</summary>

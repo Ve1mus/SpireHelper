@@ -16,7 +16,7 @@ using SpireHelper.SpireHelperCode.UI;
 namespace SpireHelper.SpireHelperCode.Map;
 
 /// <summary>
-/// Hover hint on the map: max elites / rest sites / shops / ? / treasures on one path from the point to the end.
+/// Hover hint on the map: max elites / rest sites / shops / ? / treasures / fights on one path from the point to the end.
 /// NMapPoint.OnFocus fires for mouse hover and controller focus; every point subclass calls base.OnFocus().
 /// </summary>
 [HarmonyPatch(typeof(NMapPoint), "OnFocus")]
@@ -71,6 +71,7 @@ public partial class MapHint : Control
         node.AddChild(hint);
         hint._panel = UiStyle.AddBadge(hint, "Panel", stats, HintTone.Map, TooltipWidth, top: route);
         hint.PlacePanel(node);
+        UiStyle.PopIn(hint._panel, 0.18);
     }
 
     /// <summary>
@@ -88,6 +89,7 @@ public partial class MapHint : Control
         column.AddThemeConstantOverride("separation", 2);
         foreach (var (room, count, best) in MapPaths.Rows(Counts(node.Point), MapPaths.BestOf(next)))
         {
+            if (room == MapRoom.Monster && !SpireHelperConfig.ShowMapFights) continue;
             var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, count == 0 ? 0.35f : 1) };
             row.AddThemeConstantOverride("separation", 8);
             row.AddChild(new TextureRect
@@ -114,6 +116,7 @@ public partial class MapHint : Control
         MapRoom.RestSite => MapPointType.RestSite,
         MapRoom.Shop => MapPointType.Shop,
         MapRoom.Treasure => MapPointType.Treasure,
+        MapRoom.Monster => MapPointType.Monster,
         _ => MapPointType.Unknown,
     };
 
@@ -282,6 +285,7 @@ public partial class MapHint : Control
         MapPointType.Shop => MapRoom.Shop,
         MapPointType.Unknown => MapRoom.Unknown,
         MapPointType.Treasure => MapRoom.Treasure,
+        MapPointType.Monster => MapRoom.Monster,
         _ => MapRoom.Other,
     };
 }
