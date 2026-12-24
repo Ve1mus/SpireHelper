@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Iconos de debilitantes en las cartas",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Veneno y Condena: si el enemigo morirá",
   "SPIREHELPER-SHOW_LETHAL.title": "Enemigo que puedes matar este turno",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Cooperativo: cartas que conviene guardar hasta el debilitante de un aliado",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Confirmar la selección de la mano al llegar al máximo",
   "SPIREHELPER.ui.energy_gain": "+{n} de energía",
   "SPIREHELPER.ui.card_gain": "+ carta: {name}",

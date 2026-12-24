@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "카드에 디버프 아이콘 표시",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "중독과 종말: 적이 죽는지 표시",
   "SPIREHELPER-SHOW_LETHAL.title": "이번 턴에 처치할 수 있는 적",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "협동: 동료의 디버프를 기다릴 만한 카드",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "손패 선택이 최대가 되면 자동 확인",
   "SPIREHELPER.ui.energy_gain": "에너지 +{n}",
   "SPIREHELPER.ui.card_gain": "카드 추가: {name}",

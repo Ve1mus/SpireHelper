@@ -32,7 +32,6 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowTeammateTags { get; set; } = true;
     public static bool ShowTeammateHp { get; set; } = true;
     public static bool ShowTeammatePotions { get; set; } = true;
-    public static bool ShowTeammateSynergy { get; set; } = false;
     public static bool GuardEndTurn { get; set; } = true;
 
     [ConfigSection("SectionDeck")]

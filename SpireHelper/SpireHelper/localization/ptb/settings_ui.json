@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Ícones de debuff nas cartas",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Veneno e Ruína: se o inimigo vai morrer",
   "SPIREHELPER-SHOW_LETHAL.title": "Inimigo que você pode matar neste turno",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Co-op: cartas que vale segurar até o debuff de um aliado",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Confirmar a seleção da mão ao atingir o máximo",
   "SPIREHELPER.ui.energy_gain": "+{n} de energia",
   "SPIREHELPER.ui.card_gain": "+ carta: {name}",

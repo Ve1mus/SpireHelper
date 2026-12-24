@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Иконки дебафов на картах",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Яд и Рок: умрёт ли враг",
   "SPIREHELPER-SHOW_LETHAL.title": "Враг, которого можно убить в этот ход",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Кооп: карты, которые лучше придержать до дебафа союзника",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Подтверждать выбор карт из руки сам, когда набран максимум",
   "SPIREHELPER.ui.energy_gain": "+{n} энергии",
   "SPIREHELPER.ui.card_gain": "+ карта: {name}",

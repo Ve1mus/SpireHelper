@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "カードにデバフアイコンを表示",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "毒と破滅：敵が倒れるか",
   "SPIREHELPER-SHOW_LETHAL.title": "このターンに倒せる敵",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "協力プレイ：味方のデバフを待つべきカード",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "手札の選択が上限に達したら自動で確定",
   "SPIREHELPER.ui.energy_gain": "エナジー +{n}",
   "SPIREHELPER.ui.card_gain": "カード追加: {name}",

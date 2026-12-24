@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Debuff-Symbole auf Karten",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Gift und Verderben: stirbt der Gegner?",
   "SPIREHELPER-SHOW_LETHAL.title": "Gegner, die du in diesem Zug töten kannst",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Koop: Karten, die auf den Debuff eines Mitspielers warten sollten",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Handauswahl beim Maximum automatisch bestätigen",
   "SPIREHELPER.ui.energy_gain": "+{n} Energie",
   "SPIREHELPER.ui.card_gain": "+ Karte: {name}",

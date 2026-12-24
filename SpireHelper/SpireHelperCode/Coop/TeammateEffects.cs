@@ -117,23 +117,4 @@ public static class TeammateEffects
     /// <summary>Poison and Doom scale with their own builds; per-applier debuffs, Conqueror and Hang react only to the applier's cards.</summary>
     private static bool HelpsParty(PowerModel power) =>
         power is not (PoisonPower or DoomPower or ConquerorPower or HangPower) && power.InstanceType != PowerInstanceType.InstancedPerApplier;
-
-    /// <summary>
-    /// Why it may pay to let a teammate go first with this card: they can apply Vulnerable before your attack, or Weak
-    /// before you spend on Block, and some enemy does not have it yet.
-    /// </summary>
-    public static IReadOnlyList<PowerModel> WorthWaitingFor(CardModel card, ICombatState state, IReadOnlyList<PowerModel> offered)
-    {
-        var result = new List<PowerModel>();
-        if (offered.Count == 0) return result;
-        var own = CardHints.EnemyDebuffs(card);
-        var enemies = state.HittableEnemies;
-        if (card.Type == CardType.Attack && offered.FirstOrDefault(p => p is VulnerablePower) is { } vulnerable
-            && !own.Any(p => p is VulnerablePower) && enemies.Any(e => !e.HasPower<VulnerablePower>()))
-            result.Add(vulnerable);
-        if (card.GainsBlock && offered.FirstOrDefault(p => p is WeakPower) is { } weak && !own.Any(p => p is WeakPower)
-            && enemies.Any(e => !e.HasPower<WeakPower>() && e.Monster?.NextMove.Intents.Any(i => i is AttackIntent) == true))
-            result.Add(weak);
-        return result;
-    }
 }

@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "ไอคอนดีบัฟบนการ์ด",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "พิษและอายุขัย: ศัตรูจะตายหรือไม่",
   "SPIREHELPER-SHOW_LETHAL.title": "ศัตรูที่คุณฆ่าได้ในเทิร์นนี้",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "ร่วมเล่น: การ์ดที่ควรรอดีบัฟจากเพื่อนร่วมทีม",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "ยืนยันการเลือกการ์ดบนมืออัตโนมัติเมื่อครบจำนวนสูงสุด",
   "SPIREHELPER.ui.energy_gain": "พลังงาน +{n}",
   "SPIREHELPER.ui.card_gain": "+ การ์ด: {name}",

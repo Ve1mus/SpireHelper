@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "Ikon debuff pada kartu",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "Racun dan Maut: apakah musuh akan mati",
   "SPIREHELPER-SHOW_LETHAL.title": "Musuh yang bisa kamu bunuh giliran ini",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "Co-op: kartu yang layak ditahan sampai debuff rekan",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "Konfirmasi otomatis pilihan kartu saat mencapai maksimum",
   "SPIREHELPER.ui.energy_gain": "+{n} energi",
   "SPIREHELPER.ui.card_gain": "+ kartu: {name}",

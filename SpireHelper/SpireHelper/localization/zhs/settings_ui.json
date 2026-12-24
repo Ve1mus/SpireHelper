@@ -35,7 +35,6 @@
   "SPIREHELPER-SHOW_CARD_DEBUFFS.title": "在卡牌上显示减益图标",
   "SPIREHELPER-SHOW_DOT_FORECAST.title": "中毒与灾厄：敌人是否会死亡",
   "SPIREHELPER-SHOW_LETHAL.title": "本回合可击杀的敌人",
-  "SPIREHELPER-SHOW_TEAMMATE_SYNERGY.title": "联机：值得等队友先上减益的牌",
   "SPIREHELPER-AUTO_CONFIRM_SELECTION.title": "手牌选择达到上限时自动确认",
   "SPIREHELPER.ui.energy_gain": "能量 +{n}",
   "SPIREHELPER.ui.card_gain": "获得卡牌：{name}",
