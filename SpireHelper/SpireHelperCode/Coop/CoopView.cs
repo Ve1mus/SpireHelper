@@ -16,7 +16,7 @@ using SpireHelper.SpireHelperCode.UI;
 namespace SpireHelper.SpireHelperCode.Coop;
 
 /// <summary>
-/// Co-op extras inside the combat overlay: key-card tags above every teammate and the teammate's hand panel on hover.
+/// Co-op extras inside the combat overlay: a cloud with the effects held in hand above every teammate and the teammate's hand panel on hover.
 /// Teammates = every player in the combat except the local one, so solo play has nothing to draw.
 /// Hover is read from NCreature.IsFocused (set by the game on mouse/controller focus of the creature's hitbox).
 /// </summary>
@@ -25,7 +25,9 @@ public partial class CoopView : Control
     private const double RefreshSeconds = 0.25;
     private const int TagFont = 18;
     private const float TagIconSize = 48;
-    private const int MaxTags = 4;
+    private const int TagColumns = 4;
+    private const int MaxTags = 2 * TagColumns;
+    private const int AmountFont = 24;
     private const int HandFont = 17;
     private const float TagGap = 36; // above the hitbox top, clear of the (local-only) HP label height
     private const float PanelGap = 12;
@@ -61,7 +63,7 @@ public partial class CoopView : Control
 
     public void Update(double delta, CombatState state, bool showTags, bool showHand)
     {
-        var teammates = TeammateDebuffs.Teammates(state);
+        var teammates = TeammateEffects.Teammates(state);
         var room = NCombatRoom.Instance;
 
         var hovered = showHand && room != null
@@ -107,8 +109,8 @@ public partial class CoopView : Control
 
     private void RefreshTags(Player p)
     {
-        var tags = TeammateDebuffs.Held(p).Take(MaxTags).ToList();
-        string signature = string.Join("|", tags.Select(t => t.Power.Id.Entry + (t.Muted ? "~" : "")));
+        var tags = TeammateEffects.Held(p).Take(MaxTags).ToList();
+        string signature = string.Join("|", tags.Select(t => t.Effect.Id + t.Effect.Amount + (t.Muted ? "~" : "")));
         if (_tagSignatures.GetValueOrDefault(p) == signature && _tags.ContainsKey(p)) return;
         string previous = _tagSignatures.GetValueOrDefault(p) ?? "";
         _tagSignatures[p] = signature;
@@ -116,44 +118,61 @@ public partial class CoopView : Control
         {
             // A thought cloud: a rounded slate panel (the game's tooltip colours) with two trailing dots toward the head.
             bubble = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-            bubble.AddThemeStyleboxOverride("panel", UiStyle.Cloud(40, 18, 10));
-            var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            icons.AddThemeConstantOverride("separation", 10);
+            bubble.AddThemeStyleboxOverride("panel", UiStyle.Cloud(40, 18, 10, p.Character.NameColor));
+            var icons = new GridContainer { MouseFilter = MouseFilterEnum.Ignore };
+            icons.AddThemeConstantOverride("h_separation", 10);
+            icons.AddThemeConstantOverride("v_separation", 6);
             bubble.AddChild(icons);
-            // The container sizes its children, so the dots live in a free-layout overlay that spans the content area.
+            // The container sizes its children, so the dots live in a free-layout overlay that spans the content area; they hang off its bottom.
             var trail = new Control { MouseFilter = MouseFilterEnum.Ignore };
-            foreach (var (size, offset) in new[] { (16f, new Vector2(14, TagIconSize + 6)), (9f, new Vector2(30, TagIconSize + 24)) })
+            foreach (var (size, offset) in new[] { (16f, new Vector2(14, 6)), (9f, new Vector2(30, 24)) })
             {
-                var dot = new Panel { MouseFilter = MouseFilterEnum.Ignore, Size = new Vector2(size, size), Position = offset };
-                dot.AddThemeStyleboxOverride("panel", UiStyle.Cloud(size / 2, 0, 0));
+                var dot = new Panel { MouseFilter = MouseFilterEnum.Ignore, AnchorTop = 1, AnchorBottom = 1, OffsetLeft = offset.X, OffsetTop = offset.Y, OffsetRight = offset.X + size, OffsetBottom = offset.Y + size };
+                dot.AddThemeStyleboxOverride("panel", UiStyle.Cloud(size / 2, 0, 0, p.Character.NameColor));
                 trail.AddChild(dot);
             }
             bubble.AddChild(trail);
             _tags[p] = bubble;
             AddChild(bubble);
         }
-        var row = (HBoxContainer)bubble.GetChild(0);
+        var row = (GridContainer)bubble.GetChild(0);
+        row.Columns = Math.Clamp(tags.Count, 1, TagColumns);
         foreach (var child in row.GetChildren()) { row.RemoveChild(child); child.QueueFree(); }
         bool wasEmpty = previous == "";
-        foreach (var (power, muted) in tags)
+        foreach (var (effect, muted) in tags)
         {
             var icon = new TextureRect
             {
-                Texture = power.Icon,
+                Texture = effect.Icon,
                 CustomMinimumSize = new Vector2(TagIconSize, TagIconSize),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 MouseFilter = MouseFilterEnum.Stop,
                 Modulate = new Color(1, 1, 1, muted ? 0.4f : 1),
             };
-            // The game's own power tip (icon, name, description), like hovering the power on a creature.
-            icon.MouseEntered += () => NHoverTipSet.CreateAndShow(icon, power.HoverTips)?.SetAlignmentBelow(icon.GlobalPosition + new Vector2(0, icon.Size.Y + 8));
+            if (effect.Amount > 0) icon.AddChild(AmountLabel(effect));
+            // The game's own tip: the power, like hovering it on a creature, or the card when no power stands behind the effect.
+            icon.MouseEntered += () => NHoverTipSet.CreateAndShow(icon, effect.Tips)?.SetAlignmentBelow(icon.GlobalPosition + new Vector2(0, icon.Size.Y + 8));
             icon.MouseExited += () => NHoverTipSet.Remove(icon);
             icon.TreeExiting += () => NHoverTipSet.Remove(icon);
             row.AddChild(icon);
         }
         bubble.ResetSize();
         if (wasEmpty && tags.Count > 0) UiStyle.PopIn(bubble, 0.45);
+    }
+
+    /// <summary>Stacks in the icon's corner, like on a creature's powers: red for what enemies get, green for what allies get.</summary>
+    private static Label AmountLabel(TeamEffect effect)
+    {
+        var label = UiStyle.MakeLabel(AmountFont, effect.Side == EffectSide.Enemy ? UiStyle.Red.Lightened(0.35f) : effect.Side == EffectSide.Ally ? UiStyle.Green : UiStyle.Cream);
+        label.Text = effect.IsLoss ? $"−{effect.Amount}" : effect.Amount.ToString();
+        label.AddThemeConstantOverride("outline_size", 8);
+        label.HorizontalAlignment = HorizontalAlignment.Right;
+        label.VerticalAlignment = VerticalAlignment.Bottom;
+        label.SetAnchorsPreset(LayoutPreset.FullRect);
+        label.OffsetRight = 5;
+        label.OffsetBottom = 6;
+        return label;
     }
 
     /// <summary>Clouds float above the heads. In a full party the ones on the left would hide under the player list, so they step aside.</summary>
@@ -163,7 +182,7 @@ public partial class CoopView : Control
         foreach (var (player, cloud) in _tags)
         {
             var node = Node(room, player);
-            cloud.Visible = node != null && ((HBoxContainer)cloud.GetChild(0)).GetChildCount() > 0 && node.IsVisibleInTree();
+            cloud.Visible = node != null && cloud.GetChild(0).GetChildCount() > 0 && node.IsVisibleInTree();
             if (cloud.Visible) shown.Add((cloud, node!.GetTopOfHitbox()));
         }
         if (shown.Count == 0) return;

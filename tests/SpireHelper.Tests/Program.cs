@@ -18,23 +18,17 @@ static void TestTags()
 {
     const string V = "VULNERABLE", W = "WEAK", A = "ANKLE";
     var first = new[] { V, W };
-    TagCard Card(int cost, params string[] effects) => new(effects, cost);
-    IReadOnlyList<Tag> Tags(int energy, params TagCard[] hand) => TeammateTags.Build(hand, energy, first);
+    TagCard Card(bool affordable, params (string Id, int Amount)[] effects) => new(effects.Select(e => new TagEffect(e.Id, e.Amount)).ToList(), affordable);
+    IReadOnlyList<Tag> Tags(params TagCard[] hand) => TeammateTags.Build(hand, first);
 
-    Check(Tags(3).Count == 0, "tags: empty hand");
-    Check(Tags(3, Card(0)).Count == 0, "tags: no debuff card, no cloud");
-    Same("VULNERABLE,WEAK,ANKLE", string.Join(",", Tags(3, Card(0, A, W, V), Card(1, W)).Select(t => t.Effect)), "tags: fixed order, no duplicates");
+    Check(Tags().Count == 0, "tags: empty hand");
+    Check(Tags(Card(true)).Count == 0, "tags: no effect card, no cloud");
+    Same("VULNERABLE,WEAK,ANKLE", string.Join(",", Tags(Card(true, (A, 1), (W, 1), (V, 1)), Card(true, (W, 1))).Select(t => t.Effect)), "tags: fixed order, no duplicates");
 
-    // Muted only when every card giving the tag is unaffordable.
-    var mixed = new[] { Card(2, V), Card(1, V), Card(3, W) };
-    Check(!Tags(1, mixed).Single(t => t.Effect == V).Muted, "tags: one affordable card keeps tag lit");
-    Check(Tags(1, mixed).Single(t => t.Effect == W).Muted, "tags: only unaffordable card mutes tag");
-    Check(Tags(0, mixed).Single(t => t.Effect == V).Muted, "tags: both unaffordable mutes");
-
-    // X-cost (-1) is always affordable; cost equal to energy is affordable.
-    Check(!Tags(0, Card(-1, W)).Single().Muted, "tags: X cost");
-    Check(!Tags(2, Card(2, W)).Single().Muted, "tags: cost == energy");
-    Check(Tags(2, Card(3, W)).Single().Muted, "tags: cost > energy");
+    // Muted only when every card giving the effect is unaffordable; the number comes from what can be played.
+    Same(new Tag(V, 2, false), Tags(Card(false, (V, 5)), Card(true, (V, 2)), Card(true, (V, 1))).Single(), "tags: biggest affordable amount");
+    Same(new Tag(W, 3, true), Tags(Card(false, (W, 3)), Card(false, (W, 1))).Single(), "tags: nothing affordable mutes, biggest amount");
+    Same(new Tag(W, 0, false), Tags(Card(true, (W, 0))).Single(), "tags: no amount");
 }
 
 static void TestDotForecast()

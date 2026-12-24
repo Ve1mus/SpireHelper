@@ -28,7 +28,7 @@
 [h2]Co-op[/h2]
 [list]
 [*]Hover a teammate to see their hand, energy and gold.
-[*]A thought cloud above a teammate who holds a team-wide debuff (Vulnerable, Weak and others).
+[*]A thought cloud above a teammate shows what their hand can do for the party, with amounts: Vulnerable, Weak, Strength loss, block, energy and other gifts.
 [*]Teammates' potions next to their name, with descriptions.
 [/list]
 
@@ -78,7 +78,7 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Кооп[/h2]
 [list]
 [*]Навёл на союзника — видишь его руку, энергию и золото.
-[*]Облако мыслей над союзником с дебафом, полезным всей команде (Уязвимость, Слабость и другие).
+[*]Облако мыслей над союзником показывает, чем его рука поможет команде, с числами: Уязвимость, Слабость, потеря силы, броня, энергия и другие подарки.
 [*]Зелья союзника рядом с его ником, с описаниями.
 [/list]
 

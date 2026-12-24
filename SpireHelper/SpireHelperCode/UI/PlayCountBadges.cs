@@ -39,7 +39,8 @@ public partial class PlayCountBadges : Control
     {
         _marks.Clear();
         var offered = SpireHelperConfig.ShowTeammateSynergy
-            ? TeammateDebuffs.Teammates(state).SelectMany(TeammateDebuffs.Held).Where(d => !d.Muted).Select(d => d.Power).ToList()
+            ? TeammateEffects.Teammates(state).SelectMany(TeammateEffects.Held)
+                .Where(h => !h.Muted && h.Effect.Side == EffectSide.Enemy).Select(h => h.Effect.Power).OfType<PowerModel>().ToList()
             : new List<PowerModel>();
         foreach (var holder in Holders())
         {
@@ -48,7 +49,7 @@ public partial class PlayCountBadges : Control
             {
                 int count = SpireHelperConfig.ShowCardPlayCount
                     ? Hook.ModifyCardPlayCount(state, card, card.GetEnchantedReplayCount() + 1, null, out _) : 1;
-                var wait = TeammateDebuffs.WorthWaitingFor(card, state, offered);
+                var wait = TeammateEffects.WorthWaitingFor(card, state, offered);
                 if (PlayCount.Badge(count) != null || wait.Count > 0) _marks[card] = (count, wait);
             }
             catch (Exception e)

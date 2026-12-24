@@ -17,6 +17,7 @@ public static class UiStyle
     public static readonly Color Amber = new("#D9A441");
     public static readonly Color Cost = new("#6FB6E8");
     public static readonly Color Outline = new("#1A1208");
+    private static readonly Color Slate = new("#8FA7B8");
     private static readonly Color BadgeMuted = new("#CEC1A8");
     /// <summary>Map tooltip: dark ink on light parchment, like the map itself.</summary>
     public static readonly Color Ink = new("#2A1E12");
@@ -61,9 +62,9 @@ public static class UiStyle
         return box;
     }
 
-    /// <summary>Thought cloud: rounded slate, the game's tooltip colours.</summary>
-    public static StyleBoxFlat Cloud(float radius, int marginX, int marginY) =>
-        Box(new Color("#17222C", 0.92f), new Color("#8FA7B8"), 2, (int)radius, marginX, marginY);
+    /// <summary>Thought cloud: rounded slate, the game's tooltip colours, tinted toward <paramref name="tint"/> (the character's colour).</summary>
+    public static StyleBoxFlat Cloud(float radius, int marginX, int marginY, Color? tint = null) =>
+        Box(new Color("#17222C", 0.92f).Lerp(new Color(tint ?? Slate, 0.92f), tint == null ? 0 : 0.14f), Slate.Lerp(tint ?? Slate, 0.6f), 2, (int)radius, marginX, marginY);
 
     /// <summary>0..1..0 once per <paramref name="seconds"/>, shared by everything that pulses so it beats together.</summary>
     public static float Wave(double seconds) => (1 - MathF.Cos((float)(Time.GetTicksMsec() / 1000.0 / seconds * Math.Tau))) / 2;
