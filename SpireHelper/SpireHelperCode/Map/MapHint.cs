@@ -278,10 +278,14 @@ public partial class MapHint : Control
         hint.QueueFree();
     }
 
+    /// <summary>Every path ends with the same rest site in front of the boss, so it says nothing about the path and is not counted.</summary>
+    private static bool IsGuaranteedRest(MapPoint p) => p.Children.Any(next =>
+        next.PointType == MapPointType.Boss && next.parents.All(before => before.PointType == MapPointType.RestSite));
+
     private static MapRoom Room(MapPoint p) => p.PointType switch
     {
         MapPointType.Elite => MapRoom.Elite,
-        MapPointType.RestSite => MapRoom.RestSite,
+        MapPointType.RestSite => IsGuaranteedRest(p) ? MapRoom.Other : MapRoom.RestSite,
         MapPointType.Shop => MapRoom.Shop,
         MapPointType.Unknown => MapRoom.Unknown,
         MapPointType.Treasure => MapRoom.Treasure,

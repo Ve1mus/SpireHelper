@@ -230,6 +230,20 @@ static void TestMapPaths_NoChildren()
     Same(new PathCounts(0, 0, 0, 0, 0, 2), MapCounts(new MapNode("m1", MapRoom.Monster, new MapNode("m2", MapRoom.Monster))), "fights");
 }
 
+static void TestTagLayout()
+{
+    var screen = new Box(0, 100, 1000, 900);
+    var home = new Box(100, 200, 140, 70);
+    Same(home, TagLayout.Place(home, Array.Empty<Box>(), screen, 8), "tags: free spot stays");
+    Same(home with { X = 0 }, TagLayout.Place(home with { X = -30 }, Array.Empty<Box>(), screen, 8), "tags: pulled into the screen");
+    var list = new Box(10, 150, 200, 200);
+    Same(home with { X = 218 }, TagLayout.Place(home, new[] { list }, screen, 8), "tags: steps right of the list");
+    var neighbour = new Box(230, 190, 140, 70);
+    var moved = TagLayout.Place(home, new[] { list, neighbour }, screen, 8);
+    Check(!moved.Overlaps(list) && !moved.Overlaps(neighbour) && moved.Inside(screen), "tags: clears both " + moved);
+    Same(home, TagLayout.Place(home, new[] { screen }, screen, 8), "tags: nowhere to go stays");
+}
+
 static void TestMapPaths_Rows()
 {
     var best = MapPaths.BestOf(new[] { new PathCounts(2, 1, 0, 3, 0), new PathCounts(1, 2, 0, 3, 0) });
@@ -512,6 +526,7 @@ TestMapPaths_ForkMaximisesEachTypeSeparately();
 TestMapPaths_Chain();
 TestMapPaths_NoChildren();
 TestMapPaths_Rows();
+TestTagLayout();
 TestDeck_Counts();
 TestDeck_Empty();
 TestTags();
