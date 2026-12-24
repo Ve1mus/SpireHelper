@@ -6,7 +6,7 @@ using SpireHelper.SpireHelperCode.Logic;
 
 namespace SpireHelper.SpireHelperCode.UI;
 
-/// <summary>"88 (−3)" above the local player's character, with an optional death warning. Under it, a plate with what
+/// <summary>"88 (−3)" above a player's character, with an optional death warning. Under it, a plate with what
 /// the end of the turn costs besides enemy attacks: small pictures with numbers, no words.</summary>
 public partial class HpPreviewLabel : VBoxContainer
 {
@@ -20,8 +20,12 @@ public partial class HpPreviewLabel : VBoxContainer
     private readonly HBoxContainer _costs = new() { MouseFilter = MouseFilterEnum.Ignore };
     private string _signature = "";
 
-    public HpPreviewLabel()
+    private readonly StyleBoxFlat? _plate;
+
+    /// <param name="tint">Teammates' forecasts can stand away from their owner, so they get a plate in the character's colour.</param>
+    public HpPreviewLabel(Color? tint = null)
     {
+        if (tint != null) _plate = UiStyle.Cloud(10, 0, 0, tint.Value);
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeConstantOverride("separation", 0);
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
@@ -37,7 +41,12 @@ public partial class HpPreviewLabel : VBoxContainer
         AddChild(_extra);
     }
 
-    public void Refresh(DamageSources src, int block, int hp, bool showRemaining)
+    public override void _Draw()
+    {
+        if (_plate != null) DrawStyleBox(_plate, new Rect2(Vector2.Zero, Size).GrowIndividual(10, 0, 10, 0));
+    }
+
+    public void Refresh(DamageSources src, int block, int hp, bool showRemaining, bool showCosts)
     {
         var est = DamageEstimate.Compute(src.Blockable, src.Unblockable, block, hp, src.Doom, src.HasUnknown, src.Attack, src.PetHp);
         var text = HpPreview.Format(est, hp, showRemaining, Loc.Tr);
@@ -53,13 +62,13 @@ public partial class HpPreviewLabel : VBoxContainer
         UiStyle.Paint(_bracket, bracketColor);
         _warning.Text = text.Warning ?? "";
         _warning.Visible = text.Warning != null;
+        _extra.Visible = showCosts && src.Extra.Count > 0;
         ShowCosts(src.Extra);
         ResetSize();
     }
 
     private void ShowCosts(IReadOnlyList<TurnEndCost> costs)
     {
-        _extra.Visible = SpireHelperConfig.ShowTurnEndCosts && costs.Count > 0;
         string signature = string.Join(",", costs.Select(c => $"{c.Id}:{c.Amount}"));
         if (signature == _signature) return;
         _signature = signature;

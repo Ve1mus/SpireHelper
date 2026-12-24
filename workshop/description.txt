@@ -6,9 +6,10 @@
 [list]
 [*]Above each enemy: how much it will deal to you this turn ([b]−15[/b], or [b]?[/b] for hidden intents).
 [*]Above your character: HP forecast, [b]88 (−3)[/b] or [b]88 (85)[/b], with block, Osty, poison and cards in hand. Warns when the turn is lethal.
-[*]Curses and burns in hand glow red and show what they will cost you (HP, debuff, gold); the screen edges flash when they hit.
+[*]Curses and burns in hand glow red and show their cost (HP, debuff, gold).
 [*]Cards that debuff an enemy show that debuff's icon.
 [*]Poison and Doom: whether the enemy dies before acting, at end of turn, or how much HP is left to go.
+[*]Lethal mark: your attacks can kill this enemy, or yours plus your teammates' can.
 [*]Draw pile contents by cost, above the energy orb.
 [*]A gold [b]x2[/b] / [b]x3[/b] badge above cards that will be played more than once.
 [*]With a single enemy left, attacks don't need aiming. Picking cards from hand confirms itself at the maximum.
@@ -29,6 +30,7 @@
 [list]
 [*]Hover a teammate to see their hand, energy and gold.
 [*]A thought cloud above a teammate shows what their hand can do for the party, with amounts: Vulnerable, Weak, Strength loss, block, energy and other gifts.
+[*]Holding a card that gives an ally block? See an HP forecast above every teammate.
 [*]Teammates' potions next to their name, with descriptions.
 [/list]
 
@@ -56,9 +58,10 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [list]
 [*]Над каждым врагом — сколько он нанесёт тебе этим ходом ([b]−15[/b], [b]?[/b] если намерение скрыто).
 [*]Над персонажем — прогноз здоровья: [b]88 (−3)[/b] или [b]88 (85)[/b], с учётом брони, Кости, яда и карт в руке. Предупреждает о смертельном ходе.
-[*]Проклятия и ожоги в руке светятся красным и показывают, что отнимут (здоровье, дебаф, золото); при срабатывании края экрана вспыхивают.
+[*]Проклятия и ожоги в руке светятся красным и показывают, что отнимут (здоровье, дебаф, золото).
 [*]На картах с дебафом для врага — иконка этого дебафа.
 [*]Яд и Рок: умрёт ли враг до своего хода, в конце хода или сколько ОЗ ещё не хватает.
+[*]Метка на враге, которого можно убить: в одиночку или вместе с союзниками.
 [*]Над энергией — состав стопки добора по стоимости.
 [*]Золотой значок [b]x2[/b] / [b]x3[/b] над картами, которые сыграют больше одного раза.
 [*]Последнего врага не нужно выцеливать. Выбор карт из руки подтверждается сам, когда набран максимум.
@@ -78,7 +81,8 @@ Source code (MIT): https://github.com/Ve1mus/SpireHelper
 [h2]Кооп[/h2]
 [list]
 [*]Навёл на союзника — видишь его руку, энергию и золото.
-[*]Облако мыслей над союзником показывает, чем его рука поможет команде, с числами: Уязвимость, Слабость, потеря силы, броня, энергия и другие подарки.
+[*]Облако мыслей над союзником: чем его рука поможет команде, с числами (Уязвимость, Слабость, потеря силы, броня, энергия и другое).
+[*]Есть карта с бронёй для союзника? Над каждым союзником виден прогноз HP.
 [*]Зелья союзника рядом с его ником, с описаниями.
 [/list]
 

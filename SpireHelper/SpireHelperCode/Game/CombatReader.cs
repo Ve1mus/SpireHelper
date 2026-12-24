@@ -1,5 +1,6 @@
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -33,7 +34,15 @@ public static class CombatReader
         return Math.Max(-1, card.EnergyCost.GetWithModifiers(CostModifiers.All));
     }
 
-    /// <summary>Per living enemy: total attack damage to the local player (before block) and whether it has a hidden intent.</summary>
+    /// <summary>The game computes an intent for the local player only; for a teammate the same formula runs with their powers and relics.</summary>
+    private static int AttackOn(Player player, AttackIntent attack, Creature enemy, CombatState state)
+    {
+        if (LocalContext.IsMe(player) || attack.DamageCalc == null) return attack.GetTotalDamage(state.Allies, enemy);
+        var single = Hook.ModifyDamage(player.RunState, state, player.Creature, enemy, attack.DamageCalc(), ValueProp.Move, null, null, ModifyDamageHookType.All, CardPreviewMode.None, out _);
+        return Math.Max(0, (int)single) * attack.Repeats;
+    }
+
+    /// <summary>Per living enemy: total attack damage to the player (before block) and whether it has a hidden intent.</summary>
     public static IReadOnlyList<(Creature Enemy, int Damage, bool Unknown)> EnemyDamage(CombatState state, Player me)
     {
         var result = new List<(Creature, int, bool)>();
@@ -44,7 +53,7 @@ public static class CombatReader
             bool unknown = false;
             foreach (var intent in enemy.Monster!.NextMove.Intents)
             {
-                if (intent is AttackIntent attack) damage += attack.GetTotalDamage(state.Allies, enemy);
+                if (intent is AttackIntent attack) damage += AttackOn(me, attack, enemy, state);
                 else if (intent is HiddenIntent or UnknownIntent) unknown = true;
             }
             result.Add((enemy, damage, unknown));

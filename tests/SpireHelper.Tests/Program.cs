@@ -54,6 +54,26 @@ var pileExpected = new[]
     new DrawPileLine("Бэш", 2, 1), new DrawPileLine("Ожог", -1, 1),
 };
 
+static void TestLethal()
+{
+    AttackOption A(int cost, int dmg, int bonus = 0) => new(cost, 0, dmg, bonus);
+    Attacker P(int energy, params AttackOption[] cards) => new(cards, energy, 0);
+
+    Same(0, LethalCheck.Best(P(3)), "lethal: no attacks");
+    Same(18, LethalCheck.Best(P(3, A(1, 6), A(1, 6), A(1, 6), A(1, 6))), "lethal: only what the energy pays for");
+    Same(20, LethalCheck.Best(P(3, A(3, 14), A(2, 12), A(1, 8))), "lethal: best mix, not the biggest card");
+    Same(12 + 5, LethalCheck.Best(P(2, A(1, 6, 5), A(1, 6, 5))), "lethal: next-attack bonus counts once");
+    Same(6 + 5 * 2, LethalCheck.Best(P(3, A(1, 6), new(0, 0, 5, PerEnergy: true))), "lethal: X takes the leftover energy");
+    Same(9, LethalCheck.Best(new(new[] { A(0, 9), A(0, 4) }, 0, 0, MaxCards: 1)), "lethal: play limit");
+    Same(7, LethalCheck.Best(new(new[] { new AttackOption(0, 3, 20), new AttackOption(0, 1, 7) }, 0, 2)), "lethal: stars");
+    Same(15, LethalCheck.Best(new(new[] { new AttackOption(0, 0, 15, Arrows: 1), new AttackOption(0, 0, 8, Arrows: 1) }, 0, 0, Arrows: 1)), "lethal: one arrow, one shot");
+
+    Same((Lethal.Alone, 30), LethalCheck.Compute(30, 30, 50), "lethal: alone comes first");
+    Same((Lethal.Together, 31), LethalCheck.Compute(30, 11, 20), "lethal: together");
+    Same((Lethal.No, 0), LethalCheck.Compute(30, 11, 18), "lethal: not enough");
+    Same((Lethal.Together, 30), LethalCheck.Compute(30, 0, 30), "lethal: teammates only");
+}
+
 static void TestDrawPile_GroupsAndSorts(CardInfo[] input, DrawPileLine[] expected) =>
     SameLines(expected, DrawPileSummary.Summarize(input), "groups and sorts");
 
@@ -391,7 +411,7 @@ static void TestLoc_SameKeysInAllLanguages()
         }
         Check(table["SPIREHELPER-SHOW_DECK_BREAKDOWN.title"].Contains('C'), $"{lang}: deck breakdown title must name the key C");
     }
-    Same(99, eng.Count, "key count");
+    Same(103, eng.Count, "key count");
 }
 
 static void TestPlayCount_Badge()
@@ -500,6 +520,7 @@ static void TestLoc_ArchetypeNames()
 
 
 TestSmoke();
+TestLethal();
 TestDrawPile_GroupsAndSorts(pileInput, pileExpected);
 TestDrawPile_OrderIndependent(pileInput, pileExpected);
 TestDrawPile_Empty();

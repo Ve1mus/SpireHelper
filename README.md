@@ -12,6 +12,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 - Harmful cards in your hand (Burn, Decay, Doubt, Regret and similar) glow red and carry a red tab with what they will do at the end of the turn: HP loss, a debuff or gold. When one triggers, the screen edges flash red.
 - Cards that put a debuff on an enemy have a purple tab with that debuff's icon on the top edge, everywhere the game draws a card: hand, rewards, shop, deck.
 - Above an enemy with Poison or Doom: `Dies before acting`, `Dies at end of turn`, or how much HP is still missing for the kill.
+- Above an enemy that can die this turn: `You can kill: 34/30` when the attacks in your hand are enough, or `Together you kill: 34/30` when it takes your attacks plus your teammates'. The first number is damage, the second is the enemy's HP and block. It counts attacks in hand that each player can pay for now, so real damage can be higher. Enemies that gain block when hit, limit the damage they take or come back to life get no mark.
 - On the left, above the energy orb: the cards left in your draw pile, grouped by cost. It shows what is in the pile, not the draw order.
 - Above each card in your hand that will be played more than once on its next play (Burst, Duplication and similar): a gold `x2` / `x3` badge.
 - With a single enemy left, attacks don't need aiming: drag the card up and release it anywhere. The card is played the normal way, on that enemy.
@@ -27,6 +28,7 @@ A helper mod for Slay the Spire 2, solo and co-op. It only shows information and
 **Co-op**
 - Hover a teammate to see their hand, energy and gold.
 - A thought cloud above a teammate, tinted with their character's colour, shows what their hand can do for the party, with the game's icons and the amounts from the cards (upgrades included): debuffs for enemies (Vulnerable, Weak, Strength loss from Piercing Wail, Dark Shackles, Mangle and others, stuns), gifts to allies (block, energy, cards, Strength and so on) and other co-op cards. Debuffs that only pay off for their owner, such as Poison and Doom, are left out. An icon is dimmed when they cannot afford the card; hover it for the game's description.
+- While you hold a card that gives an ally block (Lift, Rally and others): an HP forecast above every teammate, like the one above your own character, so you can see who needs it.
 - Optional, off by default: a small cloud above your own card that is better played after a teammate's: attacks when a teammate holds Vulnerable, block cards when a teammate holds Weak.
 - Teammates' potions next to their name in the player list; hover one to see what it does.
 

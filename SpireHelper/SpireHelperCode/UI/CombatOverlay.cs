@@ -20,8 +20,10 @@ public partial class CombatOverlay : Control
 
     private readonly DrawPilePanel _drawPile = new();
     private readonly HpPreviewLabel _hpPreview = new();
+    private readonly Dictionary<Player, HpPreviewLabel> _allyHp = new();
     private readonly EnemyDamageLabels _enemyDamage = new();
     private readonly EnemyDotLabels _dots = new();
+    private readonly EnemyLethalLabels _lethal = new();
     private readonly PlayCountBadges _badges = new();
     private readonly Coop.CoopView _coop = new();
     private double _sinceRefresh = RefreshSeconds;
@@ -65,6 +67,7 @@ public partial class CombatOverlay : Control
         AddChild(_hpPreview);
         AddChild(_enemyDamage);
         AddChild(_dots);
+        AddChild(_lethal);
         AddChild(_badges);
         AddChild(_coop);
         _toast.Visible = false;
@@ -168,6 +171,26 @@ public partial class CombatOverlay : Control
         }
     }
 
+    private void RefreshHp(HpPreviewLabel label, Player player, bool showCosts) =>
+        label.Refresh(CombatReader.Damage(State, player), player.Creature.Block + CombatReader.EndTurnBlock(State, player), player.Creature.CurrentHp,
+            SpireHelperConfig.ShowRemainingHp, showCosts);
+
+    /// <summary>Teammates get a forecast only while the local player holds a card that can give them block.</summary>
+    private void RefreshAllyHp(bool enabled)
+    {
+        var shown = enabled && Coop.TeammateEffects.CanBlockForAlly(Me) ? Coop.TeammateEffects.Teammates(State) : Array.Empty<Player>();
+        foreach (var gone in _allyHp.Keys.Except(shown).ToList())
+        {
+            _allyHp[gone].QueueFree();
+            _allyHp.Remove(gone);
+        }
+        foreach (var player in shown)
+        {
+            if (!_allyHp.TryGetValue(player, out var label)) AddChild(_allyHp[player] = label = new HpPreviewLabel(player.Character.NameColor));
+            RefreshHp(label, player, showCosts: false);
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (_failed) return;
@@ -181,12 +204,14 @@ public partial class CombatOverlay : Control
             bool showPile = SpireHelperConfig.ShowDrawPile && inCombat;
             bool showBadges = (SpireHelperConfig.ShowCardPlayCount || SpireHelperConfig.ShowTeammateSynergy) && inCombat;
             bool showDots = SpireHelperConfig.ShowDotForecast && myTurn;
+            bool showLethal = SpireHelperConfig.ShowLethal && inCombat && State.Players.Any(p => p.PlayerCombatState?.Phase == PlayerTurnPhase.Play);
             var pileButton = DrawPileButton;
             _drawPile.Visible = showPile && pileButton != null && IsInstanceValid(pileButton);
             _hpPreview.Visible = showHp;
             _enemyDamage.Visible = showEnemy;
             if (!showEnemy) _enemyDamage.Clear();
             if (!showDots) _dots.Clear();
+            if (!showLethal) _lethal.Clear();
             if (!showBadges) _badges.Clear();
 
             _sinceRefresh += delta;
@@ -197,16 +222,17 @@ public partial class CombatOverlay : Control
                 if (showBadges) _badges.Refresh(State);
                 if (showDots) _dots.Refresh(CombatReader.Dots(State));
                 if (showEnemy) _enemyDamage.Refresh(CombatReader.EnemyDamage(State, Me));
-                if (showHp)
-                    _hpPreview.Refresh(CombatReader.Damage(State, Me), Me.Creature.Block + CombatReader.EndTurnBlock(State, Me), Me.Creature.CurrentHp,
-                        SpireHelperConfig.ShowRemainingHp);
+                if (showLethal) _lethal.Refresh(LethalReader.Read(State));
+                if (showHp) RefreshHp(_hpPreview, Me, SpireHelperConfig.ShowTurnEndCosts);
+                RefreshAllyHp(SpireHelperConfig.ShowTeammateHp && myTurn && inCombat);
             }
             if (_drawPile.Visible) _drawPile.Reposition(this, EnergyAnchor ?? pileButton!);
             if (showHp) _hpPreview.Reposition(this, Me.Creature);
             if (showEnemy) _enemyDamage.Reposition();
             if (showDots) _dots.Reposition(_enemyDamage.HeightFor);
+            if (showLethal) _lethal.Reposition(c => _enemyDamage.HeightFor(c) + _dots.HeightFor(c));
             if (showBadges) _badges.Reposition();
-            _coop.Update(delta, State, SpireHelperConfig.ShowTeammateTags, SpireHelperConfig.ShowTeammateHand);
+            _coop.Update(delta, State, SpireHelperConfig.ShowTeammateTags, SpireHelperConfig.ShowTeammateHand, _allyHp);
         }
         catch (Exception e)
         {

@@ -16,6 +16,7 @@ public class SpireHelperConfig : SimpleModConfig
     public static bool ShowEnemyDamage { get; set; } = true;
     public static bool ShowIntentDebuffs { get; set; } = true;
     public static bool ShowDotForecast { get; set; } = true;
+    public static bool ShowLethal { get; set; } = true;
     public static bool ShowDrawPile { get; set; } = true;
 
     [ConfigSection("SectionCards")]
@@ -29,6 +30,7 @@ public class SpireHelperConfig : SimpleModConfig
     [ConfigSection("SectionCoop")]
     public static bool ShowTeammateHand { get; set; } = true;
     public static bool ShowTeammateTags { get; set; } = true;
+    public static bool ShowTeammateHp { get; set; } = true;
     public static bool ShowTeammatePotions { get; set; } = true;
     public static bool ShowTeammateSynergy { get; set; } = false;
     public static bool GuardEndTurn { get; set; } = true;
